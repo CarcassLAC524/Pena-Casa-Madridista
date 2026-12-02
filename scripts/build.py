@@ -202,7 +202,6 @@ def table(data, zone, titre):
     rows = []
     for s in std:
         rows += s.get("table", [])
-    md = (data.get("season") or {}).get("currentMatchday")
     has_form = any(r.get("form") for r in rows)
     head = ("<thead><tr><th>#</th><th>Club</th><th>J</th><th class=\"hide\">G</th><th class=\"hide\">N</th><th class=\"hide\">P</th>"
             "<th class=\"hide\">BP</th><th class=\"hide\">BC</th><th>Diff</th><th>Pts</th>" + ("<th class=\"hidem\">Forme</th>" if has_form else "") + "</tr></thead>")
@@ -217,7 +216,8 @@ def table(data, zone, titre):
                  f'<td>{r["playedGames"]}</td><td class="hide">{r["won"]}</td><td class="hide">{r["draw"]}</td><td class="hide">{r["lost"]}</td>'
                  f'<td class="hide">{r["goalsFor"]}</td><td class="hide">{r["goalsAgainst"]}</td><td>{"+" if gd > 0 else ""}{gd}</td><td>{r["points"]}</td>'
                  + (f'<td class="hidem">{forme_html(f)}</td>' if has_form else "") + "</tr>")
-    cap = titre + (f", après la {md}e journée" if md else "")
+    jours = max((r.get("playedGames") or 0) for r in rows) if rows else 0
+    cap = titre + (f", après {jours} journée{'s' if jours > 1 else ''}" if jours else "")
     return f"<caption>{E(cap)}</caption>{head}<tbody>{body}</tbody>", rows
 
 

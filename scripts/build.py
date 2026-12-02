@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Génère le site de la Peña Casa Madridista avec les vrais matchs et classements.
+
+Source : API football-data.org v4 (offre gratuite).
+Utilisation :
+  FOOTBALL_DATA_TOKEN=xxxx python3 scripts/build.py            -> écrit _site/
+  python3 scripts/build.py --fixtures tests/fixtures            -> test hors ligne
+Fichiers modifiables à la main :
+  data/lieux.json   lieu où la peña regarde chaque match ("AAAA-MM-JJ": "texte")
+  data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
+"""
+import html, json, os, shutil, sys, time, urllib.request, urllib.error
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "_site")
+TZ = ZoneInfo("Africa/Casablanca")  # heure officielle du Maroc
+API = "https://api.football-data.org/v4"
+RM_ID = 86  # Real Madrid CF chez football-data.org
+
+COMP = {"PD": ("LIGA", "LaLiga"), "CL": ("LDC", "Ligue des champions"), "CDR": ("CDR", "Coupe du Roi")}
+# Noms affichés en français (les autres viennent de l'API)
+NOMS = {
+    "Barça": "FC Barcelone", "FC Barcelona": "FC Barcelone", "Atleti": "Atlético de Madrid",
+    "Sevilla FC": "Séville FC", "Sevilla": "Séville FC", "Valencia": "Valence CF", "Valencia CF": "Valence CF",
+    "Mallorca": "Majorque", "RCD Mallorca": "Majorque", "Celta": "Celta de Vigo", "Betis": "Real Betis",
+    "Bayern": "Bayern Munich", "FC Bayern München": "Bayern Munich", "PSG": "Paris SG", "Paris Saint-Germain FC": "Paris SG",
+    "Napoli": "Naples", "Man City": "Manchester City", "Man United": "Manchester United",
+    "Leverkusen": "Bayer Leverkusen", "Frankfurt": "Eintracht Francfort", "Dortmund": "Borussia Dortmund",
+    "Brugge": "Club Bruges", "Club Brugge KV": "Club Bruges", "København": "FC Copenhague", "Sporting CP": "Sporting CP",
+}
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+MOIS_C = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+JOURS_C = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
+E = html.escape
+
+
+def get(path, fixtures, token):
+    if fixtures:
+        name = path.strip("/").replace("/", "_").split("?")[0] + ".json"
+        with open(os.path.join(fixtures, name), encoding="utf-8") as f:
+            return json.load(f)
+    req = urllib.request.Request(API + path, headers={"X-Auth-Token": token})
+    for essai in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and essai < 2:  # limite de 10 requêtes / minute
+                time.sleep(65)
+                continue
+            raise
+
+
+def nom(team):
+    if not team:
+        return "À déterminer"
+    for k in (team.get("shortName"), team.get("name")):
+        if k and k in NOMS:
+            return NOMS[k]
+    return team.get("shortName") or team.get("name") or "À déterminer"
+
+
+def local(iso):
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(TZ)
+
+
+def initiales(n):
+    mots = [m for m in n.replace("-", " ").split() if len(m) > 2 or m[:1].isupper()]
+    return "".join(m[0] for m in mots[:2]).upper() or n[:2].upper()
+
+
+def tour(m):
+    if m.get("matchday") and m.get("stage") in (None, "REGULAR_SEASON", "LEAGUE_STAGE"):
+        return f"J{m['matchday']}"
+    etapes = {"PLAYOFFS": "Barrages", "LAST_16": "Huitièmes de finale", "QUARTER_FINALS": "Quarts de finale",
+              "SEMI_FINALS": "Demi-finales", "FINAL": "Finale"}
+    return etapes.get(m.get("stage"), m.get("stage") or "")
+
+
+def resultat(m):
+    w = (m.get("score") or {}).get("winner")
+    if w == "DRAW":
+        return "N"
+    home = m["homeTeam"].get("id") == RM_ID
+    return "V" if (w == "HOME_TEAM") == home else "D"
+
+
+def charger_matchs(fixtures, token):
+    data = get(f"/teams/{RM_ID}/matches", fixtures, token)
+    out = []
+    for m in data.get("matches", []):
+        code = (m.get("competition") or {}).get("code")
+        if code not in COMP:
+            continue
+        ft = (m.get("score") or {}).get("fullTime") or {}
+        fini = m.get("status") == "FINISHED"
+        out.append({"utc": m["utcDate"], "c": code, "r": tour(m), "h": nom(m["homeTeam"]), "a": nom(m["awayTeam"]),
+                    "s": [ft.get("home"), ft.get("away")] if fini else None, "res": resultat(m) if fini else None,
+                    "status": m.get("status")})
+    # Coupe du Roi : saisie manuelle
+    try:
+        with open(os.path.join(ROOT, "data", "coupe.json"), encoding="utf-8") as f:
+            for m in json.load(f):
+                s = m.get("score")
+                out.append({"utc": m["date_utc"], "c": "CDR", "r": m.get("tour", ""), "h": m["domicile"], "a": m["exterieur"],
+                            "s": s, "res": m.get("resultat") if s else None, "status": "FINISHED" if s else "SCHEDULED"})
+    except FileNotFoundError:
+        pass
+    out.sort(key=lambda m: m["utc"])
+    return out
+
+
+def lieux():
+    try:
+        with open(os.path.join(ROOT, "data", "lieux.json"), encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+    except FileNotFoundError:
+        return {}
+
+
+def ligne_match(m, lieu):
+    d = local(m["utc"])
+    jour = f'<div class="d">{JOURS_C[d.weekday()]}<b>{d.day}</b>{MOIS_C[d.month-1]}</div>'
+    titre = f'<div class="m">{E(m["h"])} – {E(m["a"])}<small><span class="cbadge c-{COMP[m["c"]][0]}">{COMP[m["c"]][1]}</span>{E(m["r"])}</small></div>'
+    if m["s"]:
+        droite = f'<div class="res"><span class="sc">{m["s"][0]} – {m["s"][1]}</span><span class="wdl {m["res"]}">{m["res"]}</span></div>'
+        pill = ""
+    else:
+        heure = "Horaire à confirmer" if m["status"] == "SCHEDULED" and d.hour == 0 else d.strftime("%H:%M")
+        droite = f'<div class="h">{heure}</div>'
+        pill = f'<span class="pill{" r" if m["c"] == "CL" else ""}">{E(lieu)}</span>' if lieu else ""
+    return f'<div class="row" data-c="{COMP[m["c"]][0]}">{jour}{titre}{droite}{pill}</div>'
+
+
+def liste(ms, lx):
+    h, cur = "", None
+    for m in ms:
+        d = local(m["utc"])
+        mo = (d.year, d.month)
+        if mo != cur:
+            if cur:
+                h += "</div></div>"
+            h += f'<div class="mgroup"><h3 class="month">{MOIS[d.month-1]} {d.year}</h3><div class="fx">'
+            cur = mo
+        h += ligne_match(m, lx.get(d.strftime("%Y-%m-%d"), ""))
+    return h + ("</div></div>" if cur else "")
+
+
+def date_longue(d):
+    return f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month-1]}"
+
+
+def rendu_calendrier(ms, lx):
+    a_venir = [m for m in ms if not m["s"] and m["status"] not in ("CANCELLED",)]
+    joues = [m for m in ms if m["s"]][::-1]
+    fx = (f'<div id="fx-next">{liste(a_venir, lx)}</div><div id="fx-past" hidden>{liste(joues, lx)}</div>'
+          '<div class="empty" id="fx-empty" hidden>Aucun match dans cette compétition pour l\'instant.</div>')
+    if not a_venir:
+        nxt = '<div class="l"><span class="comp">Prochain match</span><b>Le calendrier sera publié prochainement.</b></div>'
+        return fx, nxt, nxt.replace('class="l"', 'class="l" style="padding:0"'), ""
+    n = a_venir[0]
+    d = local(n["utc"])
+    lieu = lx.get(d.strftime("%Y-%m-%d"), "")
+    comp = f'{COMP[n["c"]][1]} · {E(n["r"])}'
+    equipes = (f'<div class="teams"><div><div class="crest">{initiales(n["h"])}</div><b>{E(n["h"])}</b></div><span class="vs">contre</span>'
+               f'<div><div class="crest">{initiales(n["a"])}</div><b>{E(n["a"])}</b></div></div>')
+    infos = f'<div class="minfo"><span><b>{date_longue(d)}</b></span><span><b>{d.strftime("%H:%M")}</b> heure du Maroc</span></div>'
+    cd = ('<div class="cd"><span class="lab">Coup d\'envoi dans</span><div><b id="cd-j">–</b><small>jours</small></div>'
+          '<div><b id="cd-h">–</b><small>heures</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>s</small></div>'
+          + (f'<span class="where">Avec la peña : <b>{E(lieu)}</b></span>' if lieu else "") + "</div>")
+    nxt = f'<div class="l" data-kick="{n["utc"]}"><span class="comp">Prochain match · {comp}</span>{equipes}{infos}</div>{cd}'
+    home = (f'<a class="mcard" href="#calendrier" style="text-decoration:none"><span class="comp">Prochain match · {comp}</span>'
+            f'<div class="teams"><b>{E(n["h"])}</b><span class="vs">contre</span><b>{E(n["a"])}</b></div>'
+            f'<div class="minfo"><span>{date_longue(d).capitalize()}</span><span><b>{d.strftime("%H:%M")}</b> heure du Maroc</span>'
+            + (f'<span>Diffusion : <b>{E(lieu)}</b></span>' if lieu else "") + "</div></a>")
+    hero = (f'<b>{E(n["h"])} – {E(n["a"])} · {JOURS_C[d.weekday()]} {d.day} {MOIS_C[d.month-1]}, {d.strftime("%H:%M")}</b>')
+    return fx, nxt, home, hero
+
+
+FORME = {"W": "V", "D": "N", "L": "D"}
+
+
+def forme_html(f):
+    if not f:
+        return ""
+    return '<span class="form">' + "".join(f'<span class="wdl {x}">{x}</span>' for x in f) + "</span>"
+
+
+def zone_liga(p):
+    return "var(--gold)" if p <= 4 else "var(--mauve)" if p <= 6 else "#7fb89a" if p == 7 else "var(--red)" if p >= 18 else ""
+
+
+def zone_ucl(p):
+    return "var(--gold)" if p <= 8 else "var(--mauve)" if p <= 24 else "var(--red)"
+
+
+def table(data, zone, titre):
+    std = [s for s in data.get("standings", []) if s.get("type") == "TOTAL"]
+    rows = []
+    for s in std:
+        rows += s.get("table", [])
+    md = (data.get("season") or {}).get("currentMatchday")
+    has_form = any(r.get("form") for r in rows)
+    head = ("<thead><tr><th>#</th><th>Club</th><th>J</th><th class=\"hide\">G</th><th class=\"hide\">N</th><th class=\"hide\">P</th>"
+            "<th class=\"hide\">BP</th><th class=\"hide\">BC</th><th>Diff</th><th>Pts</th>" + ("<th class=\"hidem\">Forme</th>" if has_form else "") + "</tr></thead>")
+    body = ""
+    for r in rows:
+        p = r["position"]
+        z = zone(p)
+        gd = r.get("goalDifference", 0)
+        f = "".join(FORME.get(x, "") for x in (r.get("form") or "").split(","))
+        rm = r["team"].get("id") == RM_ID
+        body += (f'<tr{" class=\"rm\"" if rm else ""}{f" data-z style=\"--z:{z}\"" if z else ""}><td>{p}</td><td>{E(nom(r["team"]))}</td>'
+                 f'<td>{r["playedGames"]}</td><td class="hide">{r["won"]}</td><td class="hide">{r["draw"]}</td><td class="hide">{r["lost"]}</td>'
+                 f'<td class="hide">{r["goalsFor"]}</td><td class="hide">{r["goalsAgainst"]}</td><td>{"+" if gd > 0 else ""}{gd}</td><td>{r["points"]}</td>'
+                 + (f'<td class="hidem">{forme_html(f)}</td>' if has_form else "") + "</tr>")
+    cap = titre + (f", après la {md}e journée" if md else "")
+    return f"<caption>{E(cap)}</caption>{head}<tbody>{body}</tbody>", rows
+
+
+def rendu_classements(liga, ucl, ms):
+    t_liga, rl = table(liga, zone_liga, "LaLiga")
+    t_ucl, ru = table(ucl, zone_ucl, "Ligue des champions")
+    me = next((r for r in rl if r["team"].get("id") == RM_ID), None)
+    mu = next((r for r in ru if r["team"].get("id") == RM_ID), None)
+    forme = "".join(m["res"] for m in ms if m["s"])[-5:]
+    strip = ""
+    if me:
+        sfx = "er" if me["position"] == 1 else "e"
+        strip = (f'<div><small>Real Madrid en LaLiga</small><b>{me["position"]}<sup style="font-size:.5em">{sfx}</sup></b></div>'
+                 f'<div><small>Points</small><b>{me["points"]}</b></div>'
+                 f'<div><small>Buts marqués / encaissés</small><b>{me["goalsFor"]} / {me["goalsAgainst"]}</b></div>'
+                 f'<div><small>Forme, toutes compétitions</small><b>{forme_html(forme)}</b></div>'
+                 + (f'<div><small>Ligue des champions</small><b>{mu["position"]}<sup style="font-size:.5em">{"er" if mu["position"] == 1 else "e"}</sup></b></div>' if mu else "<div></div>"))
+    mini = "<thead><tr><th>#</th><th>Club</th><th>J</th><th>Diff</th><th>Pts</th></tr></thead><tbody>"
+    top = rl[:5]
+    if me and me not in top:
+        top = rl[:4] + [me]
+    for r in top:
+        gd = r.get("goalDifference", 0)
+        mini += (f'<tr{" class=\"rm\"" if r["team"].get("id") == RM_ID else ""}><td>{r["position"]}</td><td>{E(nom(r["team"]))}</td>'
+                 f'<td>{r["playedGames"]}</td><td>{"+" if gd > 0 else ""}{gd}</td><td>{r["points"]}</td></tr>')
+    return t_liga, t_ucl, strip, mini + "</tbody>"
+
+
+def main():
+    fixtures = None
+    if "--fixtures" in sys.argv:
+        fixtures = sys.argv[sys.argv.index("--fixtures") + 1]
+    token = os.environ.get("FOOTBALL_DATA_TOKEN", "")
+    if not fixtures and not token:
+        sys.exit("Clé manquante : définir FOOTBALL_DATA_TOKEN")
+    ms = charger_matchs(fixtures, token)
+    liga = get("/competitions/PD/standings", fixtures, token)
+    ucl = get("/competitions/CL/standings", fixtures, token)
+    lx = lieux()
+    fx, nxt, home, hero = rendu_calendrier(ms, lx)
+    t_liga, t_ucl, strip, mini = rendu_classements(liga, ucl, ms)
+    now = datetime.now(timezone.utc).astimezone(TZ)
+    maj = f"Mis à jour le {now.day} {MOIS[now.month-1]} {now.year} à {now.strftime('%H:%M')} (heure du Maroc) · source football-data.org"
+    with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
+        page = f.read()
+    for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl,
+                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj)}.items():
+        page = page.replace("{{" + k + "}}", v)
+    if os.path.isdir(OUT):
+        shutil.rmtree(OUT)
+    shutil.copytree(os.path.join(ROOT, "site"), OUT)
+    with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    print(f"OK : {len(ms)} matchs, {maj}")
+
+
+if __name__ == "__main__":
+    main()

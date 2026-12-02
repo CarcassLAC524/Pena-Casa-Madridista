@@ -1,0 +1,22 @@
+# Site de la Peña Casa Madridista
+
+Site de la peña officielle des supporters du Real Madrid à Casablanca.
+
+## Comment ça marche
+
+- `site/index.html` : le site (textes, mise en page).
+- `scripts/build.py` : récupère les vrais matchs et classements sur football-data.org et les écrit dans la page.
+- `.github/workflows/mise-a-jour.yml` : relance la génération toutes les 2 heures (toutes les 30 minutes en soirée) et publie le site sur GitHub Pages.
+
+## Ce que la peña peut modifier sans toucher au code
+
+- `data/lieux.json` : où la peña regarde chaque match. Une ligne par match : `"2026-12-05": "Café Le Madrid, Maarif"`.
+- `data/coupe.json` : matchs de Coupe du Roi (l'offre gratuite de football-data.org ne les fournit pas). Exemple :
+  `[{"date_utc": "2026-12-16T20:00:00Z", "tour": "16es de finale", "domicile": "CD Ourense", "exterieur": "Real Madrid"}]`
+  Une fois le match joué, ajouter `"score": [0, 3], "resultat": "V"` (V, N ou D pour le Real).
+
+## Réglages
+
+- Secret GitHub `FOOTBALL_DATA_TOKEN` : la clé gratuite reçue de football-data.org.
+- Heures affichées : heure officielle du Maroc (fuseau `Africa/Casablanca`).
+- Test sans connexion : `python3 scripts/build.py --fixtures tests/fixtures` (données factices, uniquement pour tester).

@@ -1,0 +1,3 @@
+{
+  "_explication": "Lieu où la peña regarde chaque match. Ajoutez une ligne par match au format \"AAAA-MM-JJ\": \"texte affiché\", par exemple \"2026-12-05\": \"Café Le Madrid, Maarif\". Les dates sans lieu n'affichent rien."
+}

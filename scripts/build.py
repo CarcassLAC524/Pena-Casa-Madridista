@@ -9,6 +9,7 @@ Fichiers modifiables à la main :
   data/lieux.json   lieu où la peña regarde chaque match ("AAAA-MM-JJ": "texte")
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
+  data/historia.json   épisodes de Historia que existe (vidéos YouTube)
   data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
@@ -153,23 +154,38 @@ def lecteur(url):
     return "https://www.facebook.com/plugins/video.php?" + q
 
 
-def emissions():
+def id_youtube(lien):
+    """Identifiant d'une vidéo YouTube (youtu.be/..., watch?v=..., /live/..., /shorts/...), ou None."""
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/(?:live|shorts|embed)/)([A-Za-z0-9_-]{11})", (lien or "").strip())
+    return m.group(1) if m else None
+
+
+PLATEFORMES = {
+    # nom: (fonction lien -> (lecteur, adresse publique) ou None, libellé du bouton)
+    "facebook": (lambda l: (lambda u: (lecteur(u), u) if u else None)(url_video_facebook(l)), "Voir sur Facebook"),
+    "youtube": (lambda l: (lambda i: (f"https://www.youtube-nocookie.com/embed/{i}?rel=0",
+                                      f"https://www.youtube.com/watch?v={i}") if i else None)(id_youtube(l)),
+                "Voir sur YouTube"),
+}
+
+
+def emissions(fichier="emissions.json", plateforme="facebook", nom="Parlons Real", vide="", note=""):
     try:
-        with open(os.path.join(ROOT, "data", "emissions.json"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "data", fichier), encoding="utf-8") as f:
             eps = [e for e in json.load(f) if isinstance(e, dict) and e.get("lien")]
     except FileNotFoundError:
         eps = []
     eps.sort(key=lambda e: str(e.get("date", "")), reverse=True)
     if not eps:
-        return ('<div class="empty">Les prochains épisodes arrivent bientôt. Suivez nos directs sur '
-                f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>.</div>')
+        return f'<div class="empty soon"><b>Épisodes bientôt disponibles</b>{vide}</div>'
+    convertir, voir = PLATEFORMES[plateforme]
     items, premier = "", None
     for e in eps:
-        url = url_video_facebook(e["lien"])
-        if not url:
-            print(f"Attention : lien Facebook non reconnu pour l'épisode {e.get('episode', '?')} : {e['lien']}")
+        res = convertir(e["lien"])
+        if not res:
+            print(f"Attention : lien {plateforme} non reconnu pour l'épisode {e.get('episode', '?')} ({fichier}) : {e['lien']}")
         n = e.get("episode")
-        titre = e.get("titre") or (f"Épisode {n}" if n else "Parlons Real")
+        titre = e.get("titre") or (f"Épisode {n}" if n else nom)
         quand = ""
         try:
             d = datetime.strptime(str(e.get("date", "")), "%Y-%m-%d")
@@ -178,28 +194,25 @@ def emissions():
             pass
         num = f'<span class="n">#{E(str(n))}</span>' if n else '<span class="n">▶</span>'
         txt = f'<span>{E(titre)}<small>{E(quand.capitalize())}</small></span><span class="t">{E(e.get("duree", ""))}</span>'
-        if url:
-            src = lecteur(url)
+        if res:
+            src, url = res
             if premier is None:
                 premier = (src, titre, quand, url)
             on = " on" if premier[0] == src else ""
             items += (f'<li><button type="button" class="ep{on}" data-src="{E(src)}" data-t="{E(titre)}" '
                       f'data-d="{E(quand.capitalize())}" data-u="{E(url)}">{num}{txt}</button></li>')
         else:
-            lien = e["lien"]
-            items += f'<li><a class="ep" href="{E(lien)}" target="_blank" rel="noopener">{num}{txt}</a></li>'
+            items += f'<li><a class="ep" href="{E(e["lien"])}" target="_blank" rel="noopener">{num}{txt}</a></li>'
     if premier:
         src, titre, quand, url = premier
-        joueur = (f'<figure class="player"><div class="vid"><iframe id="fbv" src="{E(src)}" title="{E(titre)}" loading="lazy" '
+        joueur = (f'<figure class="player"><div class="vid"><iframe class="pv" src="{E(src)}" title="{E(titre)}" loading="lazy" '
                   'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>'
-                  f'<figcaption><b id="fbv-t">{E(titre)}</b><span id="fbv-d">{E(quand.capitalize())}</span>'
-                  f'<a id="fbv-u" href="{E(url)}" target="_blank" rel="noopener">Voir sur Facebook</a></figcaption></figure>')
+                  f'<figcaption><b class="pv-t">{E(titre)}</b><span class="pv-d">{E(quand.capitalize())}</span>'
+                  f'<a class="pv-u" href="{E(url)}" target="_blank" rel="noopener">{voir}</a></figcaption></figure>')
     else:
         joueur = '<div class="ph big" data-v="4"></div>'
     return (f'<div class="show">{joueur}<div><h2 style="font-size:32px">Derniers épisodes</h2>'
-            f'<ul class="eps">{items}</ul><p class="note">Parlons Real passe en direct sur '
-            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
-            'Les épisodes se regardent ici en replay.</p></div></div>')
+            f'<ul class="eps">{items}</ul>{note}</div></div>')
 
 
 def intervenants():
@@ -370,7 +383,13 @@ def main():
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
         page = f.read()
     for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl,
-                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions(), "INTERVENANTS": intervenants()}.items():
+                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions(
+                     vide=f' Suivez nos directs sur <a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>.',
+                     note=('<p class="note">Parlons Real passe en direct sur '
+                           f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
+                           'Les épisodes se regardent ici en replay.</p>')),
+                 "HISTORIA": emissions("historia.json", "youtube", "Historia que existe",
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants()}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

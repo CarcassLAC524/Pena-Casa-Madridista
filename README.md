@@ -14,6 +14,7 @@ Site de la peña officielle des supporters du Real Madrid à Casablanca.
 - `data/coupe.json` : matchs de Coupe du Roi (l'offre gratuite de football-data.org ne les fournit pas). Exemple :
   `[{"date_utc": "2026-12-16T20:00:00Z", "tour": "16es de finale", "domicile": "CD Ourense", "exterieur": "Real Madrid"}]`
   Une fois le match joué, ajouter `"score": [0, 3], "resultat": "V"` (V, N ou D pour le Real).
+  Les blasons viennent tout seuls de football-data.org ; pour un club inconnu (petite division), on peut ajouter `"logo_domicile"` / `"logo_exterieur"` (adresse d'une image), sinon ses initiales s'affichent.
 - `data/emissions.json` : les épisodes de Parlons Real, affichés avec le lecteur vidéo Facebook (rien n'est hébergé sur le site). Pour ajouter un épisode, copier un bloc et changer les valeurs :
   `{"episode": 7, "titre": "Parlons Réal – Épisode 7", "date": "2026-12-10", "duree": "1 h 45", "lien": "https://www.facebook.com/PenaCasaMadridista/videos/1234567890/"}`
   Pour le lien : ouvrir la vidéo sur Facebook puis copier l'adresse de la barre du navigateur (elle contient `/videos/` ou `/reel/` suivi d'un numéro). Le plus récent s'affiche en premier ; `titre` et `duree` sont facultatifs.

@@ -72,6 +72,22 @@ def local(iso):
     return datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(TZ)
 
 
+LOGOS = {}  # nom affiché -> blason (champ "crest" de football-data.org)
+
+
+def retenir_logo(team):
+    if team and team.get("crest"):
+        LOGOS.setdefault(nom(team), team["crest"])
+
+
+def logo(n, cls="lg"):
+    """Blason officiel du club si on le connaît, sinon ses initiales."""
+    url = LOGOS.get(n)
+    if url:
+        return f'<img class="{cls}" src="{E(url)}" alt="" loading="lazy" width="64" height="64">'
+    return f'<span class="{cls} ini">{E(initiales(n))}</span>'
+
+
 def initiales(n):
     mots = [m for m in n.replace("-", " ").split() if len(m) > 2 or m[:1].isupper()]
     return "".join(m[0] for m in mots[:2]).upper() or n[:2].upper()
@@ -101,6 +117,8 @@ def charger_matchs(fixtures, token):
         if code not in COMP:
             continue
         ft = (m.get("score") or {}).get("fullTime") or {}
+        retenir_logo(m.get("homeTeam"))
+        retenir_logo(m.get("awayTeam"))
         fini = m.get("status") == "FINISHED"
         out.append({"utc": m["utcDate"], "c": code, "r": tour(m), "h": nom(m["homeTeam"]), "a": nom(m["awayTeam"]),
                     "s": [ft.get("home"), ft.get("away")] if fini else None, "res": resultat(m) if fini else None,
@@ -110,6 +128,9 @@ def charger_matchs(fixtures, token):
         with open(os.path.join(ROOT, "data", "coupe.json"), encoding="utf-8") as f:
             for m in json.load(f):
                 s = m.get("score")
+                for cle, equipe in (("logo_domicile", "domicile"), ("logo_exterieur", "exterieur")):
+                    if m.get(cle):
+                        LOGOS[m[equipe]] = m[cle]
                 out.append({"utc": m["date_utc"], "c": "CDR", "r": m.get("tour", ""), "h": m["domicile"], "a": m["exterieur"],
                             "s": s, "res": m.get("resultat") if s else None, "status": "FINISHED" if s else "SCHEDULED"})
     except FileNotFoundError:
@@ -363,7 +384,7 @@ def analyses(ms):
         duree = f' · {E(a["duree"])}' if a.get("duree") else ""
         h += (f'<article class="anv{" vert" if vertical else ""}">{joueur}<div>'
               f'<div class="scoreboard"><span class="meta">{E(meta)}</span>'
-              f'<div class="sbm"><b>{E(dom)}</b><span class="fin">{E(score)}</span><b>{E(ext)}</b></div></div>'
+              f'<div class="sbm"><b>{logo(dom, "crest")}{E(dom)}</b><span class="fin">{E(score)}</span><b>{logo(ext, "crest")}{E(ext)}</b></div></div>'
               f'<div class="ana"><span class="meta" style="color:var(--goldd);font-weight:700;font-size:14px">L\'analyse vidéo de la peña{duree}</span>'
               f'<h2>{E(a.get("titre", ""))}</h2><p>{E(a.get("texte", ""))}</p>'
               f'<a class="more" href="{E(url)}" target="_blank" rel="noopener">Voir sur Facebook</a></div></div></article>')
@@ -399,7 +420,7 @@ def intervenants(page="parlons-real", emission="Parlons Real"):
 def ligne_match(m, lieu):
     d = local(m["utc"])
     jour = f'<div class="d">{JOURS_C[d.weekday()]}<b>{d.day}</b>{MOIS_C[d.month-1]}</div>'
-    titre = f'<div class="m">{E(m["h"])} – {E(m["a"])}<small><span class="cbadge c-{COMP[m["c"]][0]}">{COMP[m["c"]][1]}</span>{E(m["r"])}</small></div>'
+    titre = f'<div class="m"><span class="tm">{logo(m["h"])}{E(m["h"])} – {logo(m["a"])}{E(m["a"])}</span><small><span class="cbadge c-{COMP[m["c"]][0]}">{COMP[m["c"]][1]}</span>{E(m["r"])}</small></div>'
     if m["s"]:
         droite = f'<div class="res"><span class="sc">{m["s"][0]} – {m["s"][1]}</span><span class="wdl {m["res"]}">{m["res"]}</span></div>'
         pill = ""
@@ -440,15 +461,15 @@ def rendu_calendrier(ms, lx):
     d = local(n["utc"])
     lieu = lx.get(d.strftime("%Y-%m-%d"), "")
     comp = f'{COMP[n["c"]][1]} · {E(n["r"])}'
-    equipes = (f'<div class="teams"><div><div class="crest">{initiales(n["h"])}</div><b>{E(n["h"])}</b></div><span class="vs">contre</span>'
-               f'<div><div class="crest">{initiales(n["a"])}</div><b>{E(n["a"])}</b></div></div>')
+    equipes = (f'<div class="teams"><div>{logo(n["h"], "crest")}<b>{E(n["h"])}</b></div><span class="vs">contre</span>'
+               f'<div>{logo(n["a"], "crest")}<b>{E(n["a"])}</b></div></div>')
     infos = f'<div class="minfo"><span><b>{date_longue(d)}</b></span><span><b>{d.strftime("%H:%M")}</b> heure du Maroc</span></div>'
     cd = ('<div class="cd"><span class="lab">Coup d\'envoi dans</span><div><b id="cd-j">–</b><small>jours</small></div>'
           '<div><b id="cd-h">–</b><small>heures</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>s</small></div>'
           + (f'<span class="where">Avec la peña : <b>{E(lieu)}</b></span>' if lieu else "") + "</div>")
     nxt = f'<div class="l" data-kick="{n["utc"]}"><span class="comp">Prochain match · {comp}</span>{equipes}{infos}</div>{cd}'
     home = (f'<a class="mcard" href="#calendrier" style="text-decoration:none"><span class="comp">Prochain match · {comp}</span>'
-            f'<div class="teams"><b>{E(n["h"])}</b><span class="vs">contre</span><b>{E(n["a"])}</b></div>'
+            f'<div class="teams"><b>{logo(n["h"])}{E(n["h"])}</b><span class="vs">contre</span><b>{logo(n["a"])}{E(n["a"])}</b></div>'
             f'<div class="minfo"><span>{date_longue(d).capitalize()}</span><span><b>{d.strftime("%H:%M")}</b> heure du Maroc</span>'
             + (f'<span>Diffusion : <b>{E(lieu)}</b></span>' if lieu else "") + "</div></a>")
     hero = (f'<b>{E(n["h"])} – {E(n["a"])} · {JOURS_C[d.weekday()]} {d.day} {MOIS_C[d.month-1]}, {d.strftime("%H:%M")}</b>')
@@ -482,12 +503,14 @@ def table(data, zone, titre):
             "<th class=\"hide\">BP</th><th class=\"hide\">BC</th><th>Diff</th><th>Pts</th>" + ("<th class=\"hidem\">Forme</th>" if has_form else "") + "</tr></thead>")
     body = ""
     for r in rows:
+        retenir_logo(r["team"])
+    for r in rows:
         p = r["position"]
         z = zone(p)
         gd = r.get("goalDifference", 0)
         f = "".join(FORME.get(x, "") for x in (r.get("form") or "").split(","))
         rm = r["team"].get("id") == RM_ID
-        body += (f'<tr{" class=\"rm\"" if rm else ""}{f" data-z style=\"--z:{z}\"" if z else ""}><td>{p}</td><td>{E(nom(r["team"]))}</td>'
+        body += (f'<tr{" class=\"rm\"" if rm else ""}{f" data-z style=\"--z:{z}\"" if z else ""}><td>{p}</td><td class="club">{logo(nom(r["team"]))}{E(nom(r["team"]))}</td>'
                  f'<td>{r["playedGames"]}</td><td class="hide">{r["won"]}</td><td class="hide">{r["draw"]}</td><td class="hide">{r["lost"]}</td>'
                  f'<td class="hide">{r["goalsFor"]}</td><td class="hide">{r["goalsAgainst"]}</td><td>{"+" if gd > 0 else ""}{gd}</td><td>{r["points"]}</td>'
                  + (f'<td class="hidem">{forme_html(f)}</td>' if has_form else "") + "</tr>")
@@ -516,7 +539,7 @@ def rendu_classements(liga, ucl, ms):
         top = rl[:4] + [me]
     for r in top:
         gd = r.get("goalDifference", 0)
-        mini += (f'<tr{" class=\"rm\"" if r["team"].get("id") == RM_ID else ""}><td>{r["position"]}</td><td>{E(nom(r["team"]))}</td>'
+        mini += (f'<tr{" class=\"rm\"" if r["team"].get("id") == RM_ID else ""}><td>{r["position"]}</td><td class="club">{logo(nom(r["team"]))}{E(nom(r["team"]))}</td>'
                  f'<td>{r["playedGames"]}</td><td>{"+" if gd > 0 else ""}{gd}</td><td>{r["points"]}</td></tr>')
     return t_liga, t_ucl, strip, mini + "</tbody>"
 
@@ -531,6 +554,10 @@ def main():
     ms = charger_matchs(fixtures, token)
     liga = get("/competitions/PD/standings", fixtures, token)
     ucl = get("/competitions/CL/standings", fixtures, token)
+    for d in (liga, ucl):  # blasons des clubs, utiles aussi pour la Coupe du Roi
+        for st in d.get("standings", []):
+            for r in st.get("table", []):
+                retenir_logo(r.get("team"))
     lx = lieux()
     fx, nxt, home, hero = rendu_calendrier(ms, lx)
     t_liga, t_ucl, strip, mini = rendu_classements(liga, ucl, ms)

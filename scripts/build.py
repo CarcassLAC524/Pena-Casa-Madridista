@@ -11,6 +11,7 @@ Fichiers modifiables à la main :
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
   data/historia.json   épisodes de Historia que hiciste (vidéos YouTube)
   data/actualites.json   publications Facebook épinglées (si le secret FACEBOOK_PAGE_TOKEN manque)
+  data/analyses.json   analyses vidéo des matchs (Facebook), reliées au match par sa date
   data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
@@ -317,6 +318,58 @@ def actualites(fixtures=None):
             f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</p>')
 
 
+def analyses(ms):
+    """Analyses vidéo de la peña (data/analyses.json), reliées au match du Real joué à la date "match"."""
+    try:
+        with open(os.path.join(ROOT, "data", "analyses.json"), encoding="utf-8") as f:
+            items = [a for a in json.load(f) if isinstance(a, dict) and a.get("lien")]
+    except FileNotFoundError:
+        items = []
+    items.sort(key=lambda a: str(a.get("match", "")), reverse=True)
+    if not items:
+        return ('<div class="empty soon"><b>Analyses bientôt disponibles</b> Retrouvez les vidéos de la peña sur '
+                f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</div>')
+    par_jour = {local(m["utc"]).strftime("%Y-%m-%d"): m for m in ms}
+    h = ""
+    for a in items:
+        m = par_jour.get(str(a.get("match", "")))
+        if m:
+            d = local(m["utc"])
+            r = m["r"]
+            r = f"{r[1:]}e journée" if re.fullmatch(r"J\d+", r or "") else r
+            meta = [COMP[m["c"]][1], r, date_longue(d)]
+            dom, ext = m["h"], m["a"]
+            score = f'{m["s"][0]} – {m["s"][1]}' if m["s"] else "–"
+        else:
+            meta = [a.get("competition", ""), a.get("tour", "")]
+            try:
+                meta.append(date_longue(datetime.strptime(str(a.get("match")), "%Y-%m-%d")))
+            except ValueError:
+                pass
+            dom, ext, score = a.get("domicile", ""), a.get("exterieur", ""), a.get("score", "–")
+            if a.get("match"):
+                print(f"Attention : aucun match du Real trouvé le {a.get('match')} pour l'analyse « {a.get('titre', '')} »")
+        if a.get("lieu"):
+            meta.append(a["lieu"])
+        meta = " · ".join(x for x in meta if x)
+        url = url_video_facebook(a["lien"])
+        vertical = a.get("format") == "vertical"
+        if url:
+            joueur = (f'<div class="anvid{" vert" if vertical else ""}"><iframe src="{E(lecteur(url))}" title="{E(a.get("titre", "Analyse"))}" '
+                      'loading="lazy" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>')
+        else:
+            url = a["lien"]
+            joueur = ""
+        duree = f' · {E(a["duree"])}' if a.get("duree") else ""
+        h += (f'<article class="anv{" vert" if vertical else ""}">{joueur}<div>'
+              f'<div class="scoreboard"><span class="meta">{E(meta)}</span>'
+              f'<div class="sbm"><b>{E(dom)}</b><span class="fin">{E(score)}</span><b>{E(ext)}</b></div></div>'
+              f'<div class="ana"><span class="meta" style="color:var(--goldd);font-weight:700;font-size:14px">L\'analyse vidéo de la peña{duree}</span>'
+              f'<h2>{E(a.get("titre", ""))}</h2><p>{E(a.get("texte", ""))}</p>'
+              f'<a class="more" href="{E(url)}" target="_blank" rel="noopener">Voir sur Facebook</a></div></div></article>')
+    return h
+
+
 def intervenants(page="parlons-real", emission="Parlons Real"):
     try:
         with open(os.path.join(ROOT, "data", "intervenants.json"), encoding="utf-8") as f:
@@ -492,7 +545,7 @@ def main():
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
                  "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
-                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(fixtures), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(fixtures), "ANALYSES": analyses(ms), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

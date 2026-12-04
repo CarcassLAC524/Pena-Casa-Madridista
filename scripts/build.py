@@ -240,23 +240,18 @@ def actualites():
     except FileNotFoundError:
         items = []
     items.sort(key=lambda a: str(a.get("date", "")), reverse=True)
-    fil = (f'<div class="feed"><div class="fb-page" data-href="{FB_PAGE}" data-tabs="timeline" data-width="500" '
-           'data-height="1100" data-small-header="true" data-adapt-container-width="true" data-hide-cover="false" '
-           f'data-show-facepile="false"><blockquote cite="{FB_PAGE}" class="fb-xfbml-parse-ignore">'
-           f'<a href="{FB_PAGE}" target="_blank" rel="noopener">Peña Casa Madridista</a>'
-           '<small>Voir les publications sur Facebook</small></blockquote></div></div>')
-    une = ""
+    if not items:
+        return ('<div class="empty soon"><b>Actualités bientôt disponibles</b> Suivez la peña sur '
+                f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</div>')
+    h = ""
     for a in items:
         url = url_publication_facebook(a["lien"])
         titre = a.get("titre") or "Publication de la peña"
-        une += (f'<article class="post"><div class="fb-post" data-href="{E(url)}" data-width="500" data-show-text="true" data-lazy="true">'
-                f'<blockquote cite="{E(url)}" class="fb-xfbml-parse-ignore"><a href="{E(url)}" target="_blank" rel="noopener">'
-                f'{E(titre)}</a><small>Voir la publication sur Facebook</small></blockquote></div></article>')
-    if une:
-        une = f'<div class="une"><h2 class="sub">À la une</h2>{une}</div>'
-    return (f'<div class="news{" two" if une else ""}">{une}<div><h2 class="sub">En direct de notre page Facebook</h2>{fil}</div></div>'
-            '<p class="note" style="text-align:center">Les nouvelles publications de la peña apparaissent ici automatiquement. '
-            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">Suivre la page Facebook</a>.</p>')
+        h += (f'<article class="post"><div class="fb-post" data-href="{E(url)}" data-width="500" data-show-text="true" data-lazy="true">'
+              f'<blockquote cite="{E(url)}" class="fb-xfbml-parse-ignore"><a href="{E(url)}" target="_blank" rel="noopener">'
+              f'{E(titre)}</a><small>Voir la publication sur Facebook</small></blockquote></div></article>')
+    return (f'<div class="posts">{h}</div><p class="note" style="text-align:center">Toute l\'actualité de la peña sur '
+            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</p>')
 
 
 def intervenants(page="parlons-real", emission="Parlons Real"):

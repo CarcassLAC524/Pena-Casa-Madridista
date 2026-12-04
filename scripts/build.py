@@ -9,7 +9,7 @@ Fichiers modifiables à la main :
   data/lieux.json   lieu où la peña regarde chaque match ("AAAA-MM-JJ": "texte")
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
-  data/historia.json   épisodes de Historia que existe (vidéos YouTube)
+  data/historia.json   épisodes de Historia que hiciste (vidéos YouTube)
   data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
@@ -388,7 +388,7 @@ def main():
                      note=('<p class="note">Parlons Real passe en direct sur '
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
-                 "HISTORIA": emissions("historia.json", "youtube", "Historia que existe",
+                 "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
                                        note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants()}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):

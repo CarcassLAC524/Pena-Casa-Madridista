@@ -17,7 +17,7 @@ Site de la peña officielle des supporters du Real Madrid à Casablanca.
 - `data/emissions.json` : les épisodes de Parlons Real, affichés avec le lecteur vidéo Facebook (rien n'est hébergé sur le site). Pour ajouter un épisode, copier un bloc et changer les valeurs :
   `{"episode": 7, "titre": "Parlons Réal – Épisode 7", "date": "2026-12-10", "duree": "1 h 45", "lien": "https://www.facebook.com/PenaCasaMadridista/videos/1234567890/"}`
   Pour le lien : ouvrir la vidéo sur Facebook puis copier l'adresse de la barre du navigateur (elle contient `/videos/` ou `/reel/` suivi d'un numéro). Le plus récent s'affiche en premier ; `titre` et `duree` sont facultatifs.
-- `data/historia.json` : les épisodes de Historia que existe, même format que `data/emissions.json` mais avec des liens YouTube (`youtu.be/...`, `youtube.com/watch?v=...` ou `youtube.com/live/...`). Tant que le fichier est vide (`[]`), la page affiche « Épisodes bientôt disponibles ».
+- `data/historia.json` : les épisodes de Historia que hiciste, même format que `data/emissions.json` mais avec des liens YouTube (`youtu.be/...`, `youtube.com/watch?v=...` ou `youtube.com/live/...`). Tant que le fichier est vide (`[]`), la page affiche « Épisodes bientôt disponibles ».
 - `data/intervenants.json` : les intervenants de Parlons Real (nom, rôle facultatif, photo, réseaux sociaux). La photo va dans `site/img/intervenants/` (image carrée) ; sans photo, les initiales s'affichent.
 
 ## Réglages

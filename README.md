@@ -16,7 +16,7 @@ Site de la peña officielle des supporters du Real Madrid à Casablanca.
   Une fois le match joué, ajouter `"score": [0, 3], "resultat": "V"` (V, N ou D pour le Real).
 - `data/emissions.json` : les épisodes de Parlons Real, affichés avec le lecteur vidéo Facebook (rien n'est hébergé sur le site). Pour ajouter un épisode, copier un bloc et changer les valeurs :
   `{"episode": 7, "titre": "Parlons Réal – Épisode 7", "date": "2026-12-10", "duree": "1 h 45", "lien": "https://www.facebook.com/PenaCasaMadridista/videos/1234567890/"}`
-  Pour le lien : ouvrir la vidéo sur Facebook puis copier l'adresse de la barre du navigateur (elle contient `/videos/` suivi d'un numéro). Le plus récent s'affiche en premier ; `titre` et `duree` sont facultatifs.
+  Pour le lien : ouvrir la vidéo sur Facebook puis copier l'adresse de la barre du navigateur (elle contient `/videos/` ou `/reel/` suivi d'un numéro). Le plus récent s'affiche en premier ; `titre` et `duree` sont facultatifs.
 
 ## Réglages
 

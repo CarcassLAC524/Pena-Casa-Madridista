@@ -273,6 +273,12 @@ table.big td{padding:10px 6px}
 tr[data-z] td:first-child{box-shadow:inset 4px 0 0 var(--z)}
 tr.rm td{background:var(--goldl)}
 .anfeat{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);margin-bottom:48px}
+.anv{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start;margin-bottom:56px}
+.anv.vert{grid-template-columns:minmax(0,340px) minmax(0,1fr);justify-content:center;max-width:1000px;margin-inline:auto}
+.anvid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border-top:3px solid var(--gold);box-shadow:0 22px 40px -24px rgba(0,0,0,.55)}
+.anvid.vert{aspect-ratio:9/16}.anvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.anv .ana{margin-top:26px}.anv .ana .more{color:var(--mauve)}
+@media(max-width:900px){.anv,.anv.vert{grid-template-columns:minmax(0,1fr)}.anvid.vert{max-width:300px;width:100%;margin:0 auto}}
 .scoreboard{background:var(--black);color:#fff;border-radius:18px;padding:clamp(22px,3vw,36px)}
 .scoreboard .meta{color:var(--gold);font-weight:700;font-size:14px}
 .sbm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;text-align:center;margin:20px 0}
@@ -432,28 +438,8 @@ tr.rm td{background:var(--goldl)}
 <div class="page" data-page="analyse" hidden>
   <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / Matchs et classements</div><h1>Analyse des matchs</h1><p>Le regard de la peña sur chaque rencontre du Real.</p><nav class="subnav"><a href="#calendrier">Calendrier</a><a href="#classement">Classement</a><a class="on" href="#analyse">Analyse des matchs</a></nav></div></section>
   <section class="band"><div class="in">
-    <div class="upd"><span>Dernière analyse : samedi 28 novembre 2026</span><span class="tag">Analyse d'exemple</span></div>
-    <div class="anfeat">
-      <div>
-        <div class="scoreboard">
-          <span class="meta">LaLiga · 14e journée · Santiago Bernabéu</span>
-          <div class="sbm"><b>Real Madrid</b><span class="fin">3 – 1</span><b>Getafe</b></div>
-          <div class="goals"><span>Mbappé 23'</span><span class="aw">Mayoral 58'</span><span>Vinícius Jr. 41'</span><span></span><span>Bellingham 77'</span><span></span></div>
-        </div>
-        <div id="stats"></div>
-      </div>
-      <div class="ana">
-        <span class="meta" style="color:var(--goldd);font-weight:700;font-size:14px">L'analyse de la peña</span>
-        <h2>Le pressing haut a fait la différence</h2>
-        <p>Dès la 10e minute, le Real a placé trois joueurs dans le camp de Getafe à chaque relance. Deux des trois buts viennent directement d'un ballon récupéré à moins de 40 mètres du but.</p>
-        <p>Seule ombre : vingt minutes de flottement après la pause, punies par Getafe. L'entrée de Valverde côté droit a remis l'équipe dans le bon sens.</p>
-        <h3 style="margin-top:22px">Les notes de la peña</h3>
-        <ul class="ratings" id="ratings"></ul>
-      </div>
-    </div>
-    <h2 style="font-size:32px;margin-bottom:20px">Analyses précédentes</h2>
-    <div class="cards" id="an"></div>
-    <p class="note">Analyses rédigées par les membres de la peña. Les statistiques de match sont saisies à la main (l'offre gratuite de football-data.org ne les fournit pas).</p>
+    {{ANALYSES}}
+    <p class="note">Les analyses vidéo de la peña, publiées sur <a href="https://www.facebook.com/PenaCasaMadridista" target="_blank" rel="noopener">sa page Facebook</a>.</p>
   </div></section>
 </div>
 <!-- ÉMISSIONS -->
@@ -573,13 +559,6 @@ seg('segWhen','w',v=>{when=v;applyFx()});seg('segComp','c',v=>{comp=v;applyFx()}
 seg('segTab','t',v=>{$('w-liga').hidden=v!=='liga';$('w-ucl').hidden=v!=='ucl'});
 
 /* analyse */
-$('stats').innerHTML=[["Possession","62 %","38 %",62,38],["Tirs","18","7",18,7],["Tirs cadrés","8","3",8,3],["Buts attendus (xG)","2,4","0,8",2.4,.8],["Corners","7","2",7,2]].map(s=>`<div class="stat"><div class="lb"><b>${s[1]}</b><span>${s[0]}</span><b>${s[2]}</b></div><div class="bar"><i style="width:${s[3]/(s[3]+s[4])*100}%"></i><i style="flex:1"></i></div></div>`).join('');
-$('ratings').innerHTML=[["Mbappé","Attaquant","8,5",1],["Bellingham","Milieu","8,0"],["Vinícius Jr.","Ailier","7,5"],["Valverde","Milieu","7,5"],["Courtois","Gardien","6,5"]].map(r=>`<li><span><b style="all:unset;font-weight:600">${r[0]}</b><small>${r[1]}</small>${r[3]?'<span class="mvp">Homme du match</span>':''}</span><b>${r[2]}</b></li>`).join('');
-$('an').innerHTML=[
-  {m:"Ligue des champions · J5 · 24 nov.",s:"Olympiakos 0 – 2 Real Madrid",t:"Une victoire de patience au Pirée",x:"Un bloc compact, des changements bien sentis à l'heure de jeu."},
-  {m:"LaLiga · J13 · 22 nov.",s:"Real Madrid 1 – 1 Girona",t:"Deux points perdus, une leçon",x:"Pourquoi l'équipe a manqué de solutions face au bloc bas."},
-  {m:"Ligue des champions · J4 · 4 nov.",s:"Real Madrid 2 – 1 Liverpool",t:"Une soirée de grande Europe",x:"Le Bernabéu a poussé, l'équipe a répondu dans le dernier quart d'heure."}
-].map((a,i)=>`<article class="card"><div class="ph" data-v="${5+i}"></div><div class="tx"><span class="meta">${a.m}</span><span class="score">${a.s}</span><h3>${a.t}</h3><p>${a.x}</p></div></article>`).join('');
 
 document.addEventListener('click',e=>{const b=e.target.closest('button.ep');if(!b)return;const s=b.closest('.show'),f=s&&s.querySelector('.pv');if(!f)return;f.src=b.dataset.src;f.title=b.dataset.t;s.querySelector('.pv-t').textContent=b.dataset.t;s.querySelector('.pv-d').textContent=b.dataset.d;s.querySelector('.pv-u').href=b.dataset.u;s.querySelectorAll('button.ep').forEach(x=>x.classList.toggle('on',x===b));if(innerWidth<900)f.scrollIntoView({behavior:'smooth',block:'center'})});
 $('gal').innerHTML=Array.from({length:7},(_,i)=>`<div class="ph" data-v="${i}"></div>`).join('');

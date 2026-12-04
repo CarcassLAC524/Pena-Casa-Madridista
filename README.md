@@ -19,6 +19,7 @@ Site de la peña officielle des supporters du Real Madrid à Casablanca.
   Pour le lien : ouvrir la vidéo sur Facebook puis copier l'adresse de la barre du navigateur (elle contient `/videos/` ou `/reel/` suivi d'un numéro). Le plus récent s'affiche en premier ; `titre` et `duree` sont facultatifs.
 - `data/historia.json` : les épisodes de Historia que hiciste, même format que `data/emissions.json` mais avec des liens YouTube (`youtu.be/...`, `youtube.com/watch?v=...` ou `youtube.com/live/...`). Tant que le fichier est vide (`[]`), la page affiche « Épisodes bientôt disponibles ».
 - `data/actualites.json` : les publications Facebook affichées dans Actualités (lecteur officiel Facebook), la plus récente en premier : `{"date": "2026-12-04", "titre": "...", "lien": "https://www.facebook.com/PenaCasaMadridista/posts/..."}`. Le titre sert seulement si Facebook ne charge pas.
+- `data/analyses.json` : les analyses vidéo de matchs (Facebook), la plus récente en premier. `"match": "AAAA-MM-JJ"` = date du match : équipes, score, compétition et journée sont repris automatiquement du calendrier. Champs : `titre`, `texte`, `lieu`, `duree`, `format` (`"vertical"` pour un reel), `lien`.
 - `data/intervenants.json` : les intervenants de Parlons Real (nom, rôle facultatif, photo, réseaux sociaux, et `emissions` : les pages où la personne apparaît, `parlons-real` et/ou `historia`). La photo va dans `site/img/intervenants/` (image carrée) ; sans photo, les initiales s'affichent.
 
 ## Réglages

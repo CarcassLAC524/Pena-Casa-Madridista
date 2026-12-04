@@ -127,7 +127,7 @@ FB_PAGE = "https://www.facebook.com/PenaCasaMadridista"
 def url_video_facebook(lien):
     """Adresse de la vidéo utilisable par le lecteur Facebook, ou None.
 
-    Accepte l'adresse de la vidéo (.../videos/123..., ...watch/?v=123...) ou un lien
+    Accepte l'adresse de la vidéo (.../videos/123..., .../reel/123..., ...watch/?v=123...) ou un lien
     de partage court (facebook.com/share/v/...), que l'on essaie de suivre.
     """
     lien = (lien or "").strip()
@@ -142,7 +142,8 @@ def url_video_facebook(lien):
                 lien = html.unescape(og.group(1))
         except Exception:
             pass
-    m = re.search(r"/videos/(?:[^/?#]+/)?(\d{6,})", lien) or re.search(r"[?&]v=(\d{6,})", lien)
+    m = (re.search(r"/videos/(?:[^/?#]+/)?(\d{6,})", lien) or re.search(r"/reel/(\d{6,})", lien)
+         or re.search(r"[?&]v=(\d{6,})", lien))
     return f"{FB_PAGE}/videos/{m.group(1)}/" if m else None
 
 

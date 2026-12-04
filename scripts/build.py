@@ -8,8 +8,9 @@ Utilisation :
 Fichiers modifiables à la main :
   data/lieux.json   lieu où la peña regarde chaque match ("AAAA-MM-JJ": "texte")
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
+  data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
 """
-import html, json, os, shutil, sys, time, urllib.request, urllib.error
+import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -119,6 +120,84 @@ def lieux():
             return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
     except FileNotFoundError:
         return {}
+
+FB_PAGE = "https://www.facebook.com/PenaCasaMadridista"
+
+
+def url_video_facebook(lien):
+    """Adresse de la vidéo utilisable par le lecteur Facebook, ou None.
+
+    Accepte l'adresse de la vidéo (.../videos/123..., ...watch/?v=123...) ou un lien
+    de partage court (facebook.com/share/v/...), que l'on essaie de suivre.
+    """
+    lien = (lien or "").strip()
+    if "/share/" in lien or "fb.watch" in lien:
+        try:
+            req = urllib.request.Request(lien, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "fr"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                corps = r.read(400000).decode("utf-8", "ignore")
+                lien = r.geturl()
+            og = re.search(r'property="og:url" content="([^"]+)"', corps)
+            if "/videos/" not in lien and og:
+                lien = html.unescape(og.group(1))
+        except Exception:
+            pass
+    m = re.search(r"/videos/(?:[^/?#]+/)?(\d{6,})", lien) or re.search(r"[?&]v=(\d{6,})", lien)
+    return f"{FB_PAGE}/videos/{m.group(1)}/" if m else None
+
+
+def lecteur(url):
+    q = urllib.parse.urlencode({"href": url, "show_text": "false", "width": "1280"})
+    return "https://www.facebook.com/plugins/video.php?" + q
+
+
+def emissions():
+    try:
+        with open(os.path.join(ROOT, "data", "emissions.json"), encoding="utf-8") as f:
+            eps = [e for e in json.load(f) if isinstance(e, dict) and e.get("lien")]
+    except FileNotFoundError:
+        eps = []
+    eps.sort(key=lambda e: str(e.get("date", "")), reverse=True)
+    if not eps:
+        return ('<div class="empty">Les prochains épisodes arrivent bientôt. Suivez nos directs sur '
+                f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>.</div>')
+    items, premier = "", None
+    for e in eps:
+        url = url_video_facebook(e["lien"])
+        if not url:
+            print(f"Attention : lien Facebook non reconnu pour l'épisode {e.get('episode', '?')} : {e['lien']}")
+        n = e.get("episode")
+        titre = e.get("titre") or (f"Épisode {n}" if n else "Parlons Real")
+        quand = ""
+        try:
+            d = datetime.strptime(str(e.get("date", "")), "%Y-%m-%d")
+            quand = f"{JOURS[d.weekday()]} {d.day} {MOIS[d.month-1]} {d.year}"
+        except ValueError:
+            pass
+        num = f'<span class="n">#{E(str(n))}</span>' if n else '<span class="n">▶</span>'
+        txt = f'<span>{E(titre)}<small>{E(quand.capitalize())}</small></span><span class="t">{E(e.get("duree", ""))}</span>'
+        if url:
+            src = lecteur(url)
+            if premier is None:
+                premier = (src, titre, quand, url)
+            on = " on" if premier[0] == src else ""
+            items += (f'<li><button type="button" class="ep{on}" data-src="{E(src)}" data-t="{E(titre)}" '
+                      f'data-d="{E(quand.capitalize())}" data-u="{E(url)}">{num}{txt}</button></li>')
+        else:
+            lien = e["lien"]
+            items += f'<li><a class="ep" href="{E(lien)}" target="_blank" rel="noopener">{num}{txt}</a></li>'
+    if premier:
+        src, titre, quand, url = premier
+        joueur = (f'<figure class="player"><div class="vid"><iframe id="fbv" src="{E(src)}" title="{E(titre)}" loading="lazy" '
+                  'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+                  f'<figcaption><b id="fbv-t">{E(titre)}</b><span id="fbv-d">{E(quand.capitalize())}</span>'
+                  f'<a id="fbv-u" href="{E(url)}" target="_blank" rel="noopener">Voir sur Facebook</a></figcaption></figure>')
+    else:
+        joueur = '<div class="ph big" data-v="4"></div>'
+    return (f'<div class="show">{joueur}<div><h2 style="font-size:32px">Derniers épisodes</h2>'
+            f'<ul class="eps">{items}</ul><p class="note">Parlons Real passe en direct sur '
+            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
+            'Les épisodes se regardent ici en replay.</p></div></div>')
 
 
 def ligne_match(m, lieu):
@@ -264,7 +343,7 @@ def main():
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
         page = f.read()
     for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl,
-                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj)}.items():
+                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions()}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

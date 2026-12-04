@@ -391,6 +391,47 @@ def analyses(ms):
     return h
 
 
+def galerie():
+    """Vidéos de la galerie (data/galerie.json) : YouTube ou Facebook, la plus récente en premier."""
+    try:
+        with open(os.path.join(ROOT, "data", "galerie.json"), encoding="utf-8") as f:
+            vids = [v for v in json.load(f) if isinstance(v, dict) and v.get("lien")]
+    except FileNotFoundError:
+        vids = []
+    vids.sort(key=lambda v: str(v.get("date", "")), reverse=True)
+    larges, verticales = "", ""
+    for v in vids:
+        plateforme = "youtube" if id_youtube(v["lien"]) else "facebook"
+        convertir, voir = PLATEFORMES[plateforme]
+        res = convertir(v["lien"])
+        if not res:
+            print(f"Attention : vidéo de galerie non reconnue : {v['lien']}")
+            continue
+        src, url = res
+        quand = ""
+        try:
+            d = datetime.strptime(str(v.get("date", "")), "%Y-%m-%d")
+            quand = f"{d.day} {MOIS[d.month-1]} {d.year}"
+        except ValueError:
+            pass
+        meta = " · ".join(x for x in [quand, v.get("source", ""), v.get("duree", "")] if x)
+        vert = v.get("format") == "vertical"
+        carte = (f'<figure class="gv{" vert" if vert else ""}"><div class="gvf"><iframe src="{E(src)}" title="{E(v.get("titre", "Vidéo"))}" loading="lazy" '
+                 'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+                 f'<figcaption><b>{E(v.get("titre", ""))}</b><small>{E(meta)}</small>'
+                 f'<a class="more" href="{E(url)}" target="_blank" rel="noopener">{voir}</a></figcaption></figure>')
+        if vert:
+            verticales += carte
+        else:
+            larges += carte
+    if not (larges or verticales):
+        return '<div class="empty soon"><b>Vidéos bientôt disponibles</b></div>'
+    h = f'<div class="gvids">{larges}</div>' if larges else ""
+    if verticales:
+        h += f'<h3 class="gsub">Reels de la peña</h3><div class="gvids vert">{verticales}</div>'
+    return h
+
+
 def intervenants(page="parlons-real", emission="Parlons Real"):
     try:
         with open(os.path.join(ROOT, "data", "intervenants.json"), encoding="utf-8") as f:
@@ -572,7 +613,7 @@ def main():
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
                  "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
-                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(fixtures), "ANALYSES": analyses(ms), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(fixtures), "ANALYSES": analyses(ms), "GALERIE": galerie(), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

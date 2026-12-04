@@ -204,6 +204,14 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .post blockquote{margin:0;padding:18px 6px;text-align:center}.post blockquote a{font:700 19px "Playfair Display",serif;color:var(--ink);text-decoration:none}.post blockquote small{display:block;margin-top:8px;color:var(--mauve);font-weight:600}
 .empty.soon{max-width:640px;margin:0 auto;text-align:center;padding:48px 24px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;color:var(--mute)}.soon b{display:block;font:700 26px "Playfair Display",serif;color:var(--ink);margin-bottom:6px}.soon a{color:var(--goldd);font-weight:600}
 .show .note a{color:var(--goldd);font-weight:600}
+.gvids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.gvids.vert{grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px}
+.gv{margin:0}.gvf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border-top:3px solid var(--gold)}.gv.vert .gvf{aspect-ratio:9/16}.gvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.gv figcaption{padding-top:10px}.gv b{display:block;line-height:1.35}.gv small{display:block;color:var(--mute);margin:4px 0}.gv .more{font-size:14px;color:var(--mauve)}
+.gsub{margin:44px 0 18px;font:700 22px "Playfair Display",serif}
+.gphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.gphotos .gp:first-child{grid-column:span 2;grid-row:span 2}.gp{margin:0;position:relative;overflow:hidden;border-radius:10px;min-height:180px}.gp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gp figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;color:#fff;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+@media(max-width:900px){.gvids{grid-template-columns:repeat(2,minmax(0,1fr))}.gvids.vert{grid-template-columns:repeat(2,minmax(0,1fr))}.gphotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.gvids{grid-template-columns:minmax(0,1fr)}}
 .gal{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px}
 .gal .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
 .gal .ph:nth-child(6){grid-column:span 2}
@@ -502,8 +510,9 @@ tr.rm td{background:var(--goldl)}
 </div>
 
 <div class="page" data-page="galerie" hidden>
-  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a></div><h1>Galerie</h1><p>Nos soirées, nos tournois, nos voyages.</p></div></section>
-  <section class="band"><div class="in"><div class="head"><span></span><span class="tag">Photos de la peña à venir</span></div><div class="gal" id="gal"></div></div></section>
+  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a></div><h1>Galerie</h1><p>Tifos, soirées, voyages : la peña en images.</p></div></section>
+  <section class="band"><div class="in"><div class="head"><h2>Vidéos</h2></div>{{GALERIE}}</div></section>
+  <section class="band soft"><div class="in"><div class="head"><h2>Photos</h2></div><div class="gphotos"><figure class="gp"><picture><source srcset="img/accueil-stade.webp" type="image/webp"><img src="img/accueil-stade.jpg" alt="Le stade, bannière de la peña" loading="lazy"></picture><figcaption>Au stade</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/tifo-cr7-rabat.webp" type="image/webp"><img src="img/histoire/tifo-cr7-rabat.jpg" alt="Tifo géant de Cristiano Ronaldo à Rabat" loading="lazy"></picture><figcaption>Tifo « Hasta el final », Rabat 2014</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/tifo-finale-marrakech.webp" type="image/webp"><img src="img/histoire/tifo-finale-marrakech.jpg" alt="Tifo en finale du Mondial des clubs à Marrakech" loading="lazy"></picture><figcaption>Finale du Mondial des clubs, Marrakech 2014</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/tifo-tribune.webp" type="image/webp"><img src="img/histoire/tifo-tribune.jpg" alt="Tifo violet en tribune" loading="lazy"></picture><figcaption>En tribune</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/bernabeu-unidos.webp" type="image/webp"><img src="img/histoire/bernabeu-unidos.jpg" alt="Tifo « Unidos por un sentimiento » au Bernabéu" loading="lazy"></picture><figcaption>« Unidos por un sentimiento », Bernabéu</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/bernabeu-madridismo.webp" type="image/webp"><img src="img/histoire/bernabeu-madridismo.jpg" alt="Tifo « Madridismo universal » au Bernabéu" loading="lazy"></picture><figcaption>« Madridismo universal », Bernabéu</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/solidarite-cartables.webp" type="image/webp"><img src="img/histoire/solidarite-cartables.jpg" alt="Distribution de cartables" loading="lazy"></picture><figcaption>Distribution de cartables (visages masqués)</figcaption></figure><figure class="gp"><picture><source srcset="img/histoire/solidarite-salle.webp" type="image/webp"><img src="img/histoire/solidarite-salle.jpg" alt="Journée solidaire de la peña" loading="lazy"></picture><figcaption>Journée solidaire (visages floutés)</figcaption></figure></div></div></section>
 </div>
 
 <!-- ADHÉRER -->
@@ -603,7 +612,6 @@ seg('segTab','t',v=>{$('w-liga').hidden=v!=='liga';$('w-ucl').hidden=v!=='ucl'})
 /* analyse */
 
 document.addEventListener('click',e=>{const b=e.target.closest('button.ep');if(!b)return;const s=b.closest('.show'),f=s&&s.querySelector('.pv');if(!f)return;f.src=b.dataset.src;f.title=b.dataset.t;s.querySelector('.pv-t').textContent=b.dataset.t;s.querySelector('.pv-d').textContent=b.dataset.d;s.querySelector('.pv-u').href=b.dataset.u;s.querySelectorAll('button.ep').forEach(x=>x.classList.toggle('on',x===b));if(innerWidth<900)f.scrollIntoView({behavior:'smooth',block:'center'})});
-$('gal').innerHTML=Array.from({length:7},(_,i)=>`<div class="ph" data-v="${i}"></div>`).join('');
 $('plans').innerHTML=[
   {id:"socio",t:"Socio",p:"300",l:["Carte de membre","Soirées match de la peña","Vote à l'assemblée"]},
   {id:"famille",t:"Famille",p:"500",l:["Jusqu'à 4 personnes","Journées sportives enfants","Tous les avantages Socio"],on:1},

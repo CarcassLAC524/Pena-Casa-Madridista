@@ -178,6 +178,7 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .soc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .soc a{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--mauve);color:var(--mauve);font-size:14px;text-decoration:none}
 .soc a b{font-weight:700}.soc a:hover{background:var(--mauvel)}
+.empty.soon{max-width:640px;margin:0 auto;text-align:center;padding:48px 24px;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;color:var(--mute)}.soon b{display:block;font:700 26px "Playfair Display",serif;color:var(--ink);margin-bottom:6px}.soon a{color:var(--goldd);font-weight:600}
 .show .note a{color:var(--goldd);font-weight:600}
 .gal{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px}
 .gal .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
@@ -295,7 +296,7 @@ tr.rm td{background:var(--goldl)}
     <li><a href="#accueil" data-p="accueil">Accueil</a></li>
     <li><a href="#presentation" data-g="presentation histoire bureau">La Peña <i class="car"></i></a><ul><li><a href="#presentation">Présentation</a></li><li><a href="#histoire">Notre histoire</a></li><li><a href="#bureau">Le bureau</a></li></ul></li>
     <li><a href="#calendrier" data-g="calendrier classement analyse">Matchs et classements <i class="car"></i></a><ul><li><a href="#calendrier">Calendrier</a></li><li><a href="#classement">Classement</a></li><li><a href="#analyse">Analyse des matchs</a></li></ul></li>
-    <li><a href="#parlons-real" data-g="parlons-real">Nos émissions <i class="car"></i></a><ul><li><a href="#parlons-real">Parlons Real</a></li></ul></li>
+    <li><a href="#parlons-real" data-g="parlons-real historia">Nos émissions <i class="car"></i></a><ul><li><a href="#parlons-real">Parlons Real</a></li><li><a href="#historia">Historia que existe</a></li></ul></li>
     <li><a href="#actualites" data-g="actualites">Actualités</a></li>
     <li><a href="#galerie" data-g="galerie">Galerie</a></li>
     <li><a href="#contact" data-g="contact">Contact</a></li>
@@ -448,6 +449,11 @@ tr.rm td{background:var(--goldl)}
   {{INTERVENANTS}}
 </div>
 
+<div class="page" data-page="historia" hidden>
+  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / Nos émissions</div><h1>Historia que existe</h1><p>L'autre émission de la peña, à regarder sur YouTube.</p></div></section>
+  <section class="band"><div class="in">{{HISTORIA}}</div></section>
+</div>
+
 <div class="page" data-page="actualites" hidden>
   <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a></div><h1>Actualités</h1><p>La vie de la peña, ses événements et ses actions.</p></div></section>
   <section class="band"><div class="in"><div class="head"><span></span><span class="tag">Exemples provisoires</span></div><div class="cards" id="news"></div></div></section>
@@ -557,7 +563,7 @@ $('an').innerHTML=[
   {m:"Ligue des champions · J4 · 4 nov.",s:"Real Madrid 2 – 1 Liverpool",t:"Une soirée de grande Europe",x:"Le Bernabéu a poussé, l'équipe a répondu dans le dernier quart d'heure."}
 ].map((a,i)=>`<article class="card"><div class="ph" data-v="${5+i}"></div><div class="tx"><span class="meta">${a.m}</span><span class="score">${a.s}</span><h3>${a.t}</h3><p>${a.x}</p></div></article>`).join('');
 
-document.addEventListener('click',e=>{const b=e.target.closest('button.ep');if(!b)return;const f=$('fbv');if(!f)return;f.src=b.dataset.src;f.title=b.dataset.t;$('fbv-t').textContent=b.dataset.t;$('fbv-d').textContent=b.dataset.d;$('fbv-u').href=b.dataset.u;document.querySelectorAll('button.ep').forEach(x=>x.classList.toggle('on',x===b));if(innerWidth<900)f.scrollIntoView({behavior:'smooth',block:'center'})});
+document.addEventListener('click',e=>{const b=e.target.closest('button.ep');if(!b)return;const s=b.closest('.show'),f=s&&s.querySelector('.pv');if(!f)return;f.src=b.dataset.src;f.title=b.dataset.t;s.querySelector('.pv-t').textContent=b.dataset.t;s.querySelector('.pv-d').textContent=b.dataset.d;s.querySelector('.pv-u').href=b.dataset.u;s.querySelectorAll('button.ep').forEach(x=>x.classList.toggle('on',x===b));if(innerWidth<900)f.scrollIntoView({behavior:'smooth',block:'center'})});
 $('news').innerHTML=[
   {d:"Samedi 12 décembre 2026",t:"Journée sportive avec SOS Villages",x:"Tournoi de mini-foot et goûter pour les enfants, en partenariat avec SOS Villages d'Enfants."},
   {d:"Mercredi 9 décembre 2026",t:"Soirée Ligue des champions",x:"Retransmission sur grand écran avec les membres de Casablanca. Entrée libre pour les adhérents."},

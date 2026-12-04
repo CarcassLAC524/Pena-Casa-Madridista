@@ -4,8 +4,28 @@
     "role": "",
     "photo": "img/intervenants/driss.jpg",
     "reseaux": [
-      {"nom": "TikTok", "compte": "@ByDriss", "lien": "https://www.tiktok.com/@ByDriss"},
-      {"nom": "Twitch", "compte": "ByDriss", "lien": "https://www.twitch.tv/ByDriss"}
+      {
+        "nom": "TikTok",
+        "compte": "@ByDriss",
+        "lien": "https://www.tiktok.com/@ByDriss"
+      },
+      {
+        "nom": "Twitch",
+        "compte": "ByDriss",
+        "lien": "https://www.twitch.tv/ByDriss"
+      }
+    ]
+  },
+  {
+    "nom": "Taieb",
+    "role": "",
+    "photo": "img/intervenants/taieb.jpg",
+    "reseaux": [
+      {
+        "nom": "TikTok",
+        "compte": "@tibonlebon",
+        "lien": "https://www.tiktok.com/@tibonlebon"
+      }
     ]
   }
 ]

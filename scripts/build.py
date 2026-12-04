@@ -175,7 +175,7 @@ def emissions(fichier="emissions.json", plateforme="facebook", nom="Parlons Real
             eps = [e for e in json.load(f) if isinstance(e, dict) and e.get("lien")]
     except FileNotFoundError:
         eps = []
-    eps.sort(key=lambda e: str(e.get("date", "")), reverse=True)
+    eps.sort(key=lambda e: (str(e.get("date", "")), e.get("episode") or 0), reverse=True)
     if not eps:
         return f'<div class="empty soon"><b>Épisodes bientôt disponibles</b>{vide}</div>'
     convertir, voir = PLATEFORMES[plateforme]
@@ -215,10 +215,11 @@ def emissions(fichier="emissions.json", plateforme="facebook", nom="Parlons Real
             f'<ul class="eps">{items}</ul>{note}</div></div>')
 
 
-def intervenants():
+def intervenants(page="parlons-real", emission="Parlons Real"):
     try:
         with open(os.path.join(ROOT, "data", "intervenants.json"), encoding="utf-8") as f:
-            gens = [g for g in json.load(f) if isinstance(g, dict) and g.get("nom")]
+            gens = [g for g in json.load(f) if isinstance(g, dict) and g.get("nom")
+                    and page in g.get("emissions", ["parlons-real"])]
     except FileNotFoundError:
         gens = []
     if not gens:
@@ -236,7 +237,7 @@ def intervenants():
             for r in g.get("reseaux", []) if isinstance(r, dict) and r.get("lien"))
         cartes += f'<article class="host">{photo}<h3>{E(nom)}</h3>{role}<div class="soc">{liens}</div></article>'
     return (f'<section class="band soft"><div class="in"><div class="rule"></div><h2 style="font-size:32px">Les intervenants</h2>'
-            f'<p class="note" style="margin-top:6px">Ceux qui font vivre Parlons Real, en plateau et en direct.</p>'
+            f'<p class="note" style="margin-top:6px">Ceux qui font vivre {E(emission)}.</p>'
             f'<div class="hosts">{cartes}</div></div></section>')
 
 
@@ -389,7 +390,7 @@ def main():
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
                  "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
-                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants()}.items():
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

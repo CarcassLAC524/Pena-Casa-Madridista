@@ -10,6 +10,7 @@ Fichiers modifiables à la main :
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
   data/historia.json   épisodes de Historia que hiciste (vidéos YouTube)
+  data/actualites.json   publications Facebook affichées dans Actualités
   data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
@@ -215,6 +216,44 @@ def emissions(fichier="emissions.json", plateforme="facebook", nom="Parlons Real
             f'<ul class="eps">{items}</ul>{note}</div></div>')
 
 
+def url_publication_facebook(lien):
+    """Adresse d'une publication Facebook ; suit les liens de partage courts (facebook.com/share/p/...)."""
+    lien = (lien or "").strip()
+    if "/share/" in lien:
+        try:
+            req = urllib.request.Request(lien, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "fr"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                corps = r.read(400000).decode("utf-8", "ignore")
+                lien = r.geturl()
+            og = re.search(r'property="og:url" content="([^"]+)"', corps)
+            if "/share/" in lien and og:
+                lien = html.unescape(og.group(1))
+        except Exception:
+            pass
+    return lien.split("?")[0].split("#")[0]
+
+
+def actualites():
+    try:
+        with open(os.path.join(ROOT, "data", "actualites.json"), encoding="utf-8") as f:
+            items = [a for a in json.load(f) if isinstance(a, dict) and a.get("lien")]
+    except FileNotFoundError:
+        items = []
+    items.sort(key=lambda a: str(a.get("date", "")), reverse=True)
+    if not items:
+        return ('<div class="empty soon"><b>Actualités bientôt disponibles</b> Suivez la peña sur '
+                f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</div>')
+    h = ""
+    for a in items:
+        url = url_publication_facebook(a["lien"])
+        titre = a.get("titre") or "Publication de la peña"
+        h += (f'<article class="post"><div class="fb-post" data-href="{E(url)}" data-width="500" data-show-text="true" data-lazy="true">'
+              f'<blockquote cite="{E(url)}" class="fb-xfbml-parse-ignore"><a href="{E(url)}" target="_blank" rel="noopener">'
+              f'{E(titre)}</a><small>Voir la publication sur Facebook</small></blockquote></div></article>')
+    return (f'<div class="posts">{h}</div><p class="note" style="text-align:center">Toute l\'actualité de la peña sur '
+            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">sa page Facebook</a>.</p>')
+
+
 def intervenants(page="parlons-real", emission="Parlons Real"):
     try:
         with open(os.path.join(ROOT, "data", "intervenants.json"), encoding="utf-8") as f:
@@ -390,7 +429,7 @@ def main():
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
                  "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
-                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

@@ -9,6 +9,7 @@ Fichiers modifiables à la main :
   data/lieux.json   lieu où la peña regarde chaque match ("AAAA-MM-JJ": "texte")
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
+  data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
 from datetime import datetime, timezone
@@ -201,6 +202,31 @@ def emissions():
             'Les épisodes se regardent ici en replay.</p></div></div>')
 
 
+def intervenants():
+    try:
+        with open(os.path.join(ROOT, "data", "intervenants.json"), encoding="utf-8") as f:
+            gens = [g for g in json.load(f) if isinstance(g, dict) and g.get("nom")]
+    except FileNotFoundError:
+        gens = []
+    if not gens:
+        return ""
+    cartes = ""
+    for g in gens:
+        nom = g["nom"]
+        if g.get("photo"):
+            photo = f'<img class="av" src="{E(g["photo"])}" alt="{E(nom)}" width="160" height="160" loading="lazy">'
+        else:
+            photo = f'<span class="av">{E(initiales(nom))}</span>'
+        role = f'<small>{E(g["role"])}</small>' if g.get("role") else ""
+        liens = "".join(
+            f'<a href="{E(r["lien"])}" target="_blank" rel="noopener"><b>{E(r.get("nom", ""))}</b> {E(r.get("compte", ""))}</a>'
+            for r in g.get("reseaux", []) if isinstance(r, dict) and r.get("lien"))
+        cartes += f'<article class="host">{photo}<h3>{E(nom)}</h3>{role}<div class="soc">{liens}</div></article>'
+    return (f'<section class="band soft"><div class="in"><div class="rule"></div><h2 style="font-size:32px">Les intervenants</h2>'
+            f'<p class="note" style="margin-top:6px">Ceux qui font vivre Parlons Real, en plateau et en direct.</p>'
+            f'<div class="hosts">{cartes}</div></div></section>')
+
+
 def ligne_match(m, lieu):
     d = local(m["utc"])
     jour = f'<div class="d">{JOURS_C[d.weekday()]}<b>{d.day}</b>{MOIS_C[d.month-1]}</div>'
@@ -344,7 +370,7 @@ def main():
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
         page = f.read()
     for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl,
-                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions()}.items():
+                 "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions(), "INTERVENANTS": intervenants()}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

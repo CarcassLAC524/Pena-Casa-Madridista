@@ -171,6 +171,13 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .player figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-top:14px}
 .player figcaption b{font:700 20px "Playfair Display",serif;width:100%}.player figcaption span{color:var(--mute);font-size:14.5px}
 .player figcaption a{color:var(--mauve);font-weight:600;font-size:14.5px;text-decoration:none}.player figcaption a:hover{text-decoration:underline}
+.hosts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;margin-top:26px}
+.host{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px 20px 22px;text-align:center}
+.host .av{display:grid;place-items:center;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 0 5px var(--goldl);background:var(--goldl);font:700 36px "Playfair Display",serif;color:var(--goldd)}
+.host h3{font:700 22px "Playfair Display",serif;margin:0}.host small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.soc{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.soc a{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--mauve);color:var(--mauve);font-size:14px;text-decoration:none}
+.soc a b{font-weight:700}.soc a:hover{background:var(--mauvel)}
 .show .note a{color:var(--goldd);font-weight:600}
 .gal{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px}
 .gal .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
@@ -438,6 +445,7 @@ tr.rm td{background:var(--goldl)}
 <div class="page" data-page="parlons-real" hidden>
   <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / Nos émissions</div><h1>Parlons Real</h1><p>L'émission de la peña en direct sur Facebook : avant-match, débrief, débats et invités.</p></div></section>
   <section class="band"><div class="in">{{EMISSIONS}}</div></section>
+  {{INTERVENANTS}}
 </div>
 
 <div class="page" data-page="actualites" hidden>

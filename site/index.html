@@ -207,6 +207,7 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .gvids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.gvids.vert{grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px}
 .gv{margin:0}.gvf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border-top:3px solid var(--gold)}.gv.vert .gvf{aspect-ratio:9/16}.gvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .gv figcaption{padding-top:10px}.gv b{display:block;line-height:1.35}.gv small{display:block;color:var(--mute);margin:4px 0}.gv .more{font-size:14px;color:var(--mauve)}
+.scorers td.club,.scorers th:nth-child(3){text-align:left}.scorers td.club{white-space:nowrap}.scorers td.pl{width:40%}
 .gsub{margin:44px 0 18px;font:700 22px "Playfair Display",serif}
 .gphotos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.gphotos .gp:first-child{grid-column:span 2;grid-row:span 2}.gp{margin:0;position:relative;overflow:hidden;border-radius:10px;min-height:180px}.gp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gp figcaption{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 10px;color:#fff;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
@@ -482,7 +483,10 @@ tr.rm td{background:var(--goldl)}
       <div class="zones"><span style="--z:var(--gold)">Ligue des champions</span><span style="--z:var(--mauve)">Ligue Europa</span><span style="--z:#7fb89a">Ligue Conférence</span><span style="--z:var(--red)">Relégation</span></div></div>
     <div id="w-ucl" hidden><div class="scroll"><table class="big" id="t-ucl">{{UCL}}</table></div>
       <div class="zones"><span style="--z:var(--gold)">Huitièmes de finale directs (1 à 8)</span><span style="--z:var(--mauve)">Barrages (9 à 24)</span><span style="--z:var(--red)">Éliminé (25 à 36)</span></div></div>
-    <p class="note">Source : football-data.org. Forme : les 5 derniers matchs, du plus ancien au plus récent (V victoire, N nul, D défaite).</p>
+    <h2 class="gsub" style="margin-top:56px">Meilleurs buteurs</h2>
+    <div class="tools"><div class="seg" id="segBut"><button data-b="liga" aria-pressed="true">LaLiga</button><button data-b="ucl" aria-pressed="false">Ligue des champions</button></div></div>
+    <div id="b-liga">{{BUT_LIGA}}</div><div id="b-ucl" hidden>{{BUT_UCL}}</div>
+    <p class="note">Source : football-data.org. Buteurs : MJ matchs joués, Passes passes décisives, Pen. buts sur penalty ; les joueurs du Real Madrid sont surlignés. Forme : les 5 derniers matchs, du plus ancien au plus récent (V victoire, N nul, D défaite).</p>
   </div></section>
 </div>
 
@@ -610,6 +614,7 @@ const seg=(id,attr,fn)=>$(id).addEventListener('click',e=>{const b=e.target.clos
 seg('segWhen','w',v=>{when=v;applyFx()});seg('segComp','c',v=>{comp=v;applyFx()});applyFx();
 
 seg('segTab','t',v=>{$('w-liga').hidden=v!=='liga';$('w-ucl').hidden=v!=='ucl'});
+seg('segBut','b',v=>{$('b-liga').hidden=v!=='liga';$('b-ucl').hidden=v!=='ucl'});
 
 /* analyse */
 

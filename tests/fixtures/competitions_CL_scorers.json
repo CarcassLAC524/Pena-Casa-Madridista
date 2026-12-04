@@ -1,0 +1,133 @@
+{
+ "count": 8,
+ "scorers": [
+  {
+   "player": {
+    "id": 1000,
+    "name": "Joueur Test J",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 86,
+    "name": "Real Madrid",
+    "shortName": "Real Madrid"
+   },
+   "playedMatches": 14,
+   "goals": 5,
+   "assists": 3,
+   "penalties": 0
+  },
+  {
+   "player": {
+    "id": 1001,
+    "name": "Joueur Test I",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1052,
+    "name": "Atleti",
+    "shortName": "Atleti"
+   },
+   "playedMatches": 14,
+   "goals": 5,
+   "assists": 0,
+   "penalties": 1
+  },
+  {
+   "player": {
+    "id": 1002,
+    "name": "Joueur Test H",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1051,
+    "name": "Barça",
+    "shortName": "Barça"
+   },
+   "playedMatches": 14,
+   "goals": 6,
+   "assists": 5,
+   "penalties": 0
+  },
+  {
+   "player": {
+    "id": 1003,
+    "name": "Joueur Test G",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1055,
+    "name": "Betis",
+    "shortName": "Betis"
+   },
+   "playedMatches": 14,
+   "goals": 6,
+   "assists": 4,
+   "penalties": 0
+  },
+  {
+   "player": {
+    "id": 1004,
+    "name": "Joueur Test F",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1054,
+    "name": "Athletic Club",
+    "shortName": "Athletic Club"
+   },
+   "playedMatches": 14,
+   "goals": 7,
+   "assists": 2,
+   "penalties": 1
+  },
+  {
+   "player": {
+    "id": 1005,
+    "name": "Joueur Test E",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1053,
+    "name": "Villarreal",
+    "shortName": "Villarreal"
+   },
+   "playedMatches": 14,
+   "goals": 8,
+   "assists": 1,
+   "penalties": 0
+  },
+  {
+   "player": {
+    "id": 1006,
+    "name": "Joueur Test D",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 86,
+    "name": "Real Madrid",
+    "shortName": "Real Madrid"
+   },
+   "playedMatches": 14,
+   "goals": 8,
+   "assists": 6,
+   "penalties": null
+  },
+  {
+   "player": {
+    "id": 1007,
+    "name": "Joueur Test C",
+    "nationality": "Test"
+   },
+   "team": {
+    "id": 1052,
+    "name": "Atleti",
+    "shortName": "Atleti"
+   },
+   "playedMatches": 14,
+   "goals": 10,
+   "assists": null,
+   "penalties": 2
+  }
+ ]
+}

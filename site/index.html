@@ -124,6 +124,15 @@ footer .legal{width:100%;border-top:1px solid #2a2418;padding-top:14px;color:#9d
 .bm{border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center;background:var(--card)}
 .bm .av{width:88px;height:88px;border-radius:50%;margin:0 auto 14px;background:var(--goldl);border:2px solid var(--gold);display:grid;place-items:center;font:700 28px "Playfair Display",serif;color:var(--goldd)}
 .bm small{display:block;color:var(--mute);margin-top:4px}
+.hpic{margin:0}.hpic img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.12)}.hpic figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.pstats{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0}.pstats b{display:block;font:700 34px "Playfair Display",serif;color:var(--goldd)}.pstats span{font-size:13px;max-width:150px;display:block}
+.solid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px;align-items:center}
+.frise{list-style:none;margin:0;padding:0 0 0 28px;border-left:2px solid var(--gold)}.frise>li{position:relative;padding:0 0 34px}.frise>li::before{content:"";position:absolute;left:-38px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.frise>li>b{display:block;font:700 28px "Playfair Display",serif;color:var(--goldd);margin-bottom:6px}.frise p{max-width:760px;margin:0 0 12px}
+.fpics img{aspect-ratio:16/10;object-fit:cover}.solid h2{margin:10px 0 16px}
+.fpics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:1000px}
+@media(max-width:900px){.solid{grid-template-columns:minmax(0,1fr)}.fpics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fpics{grid-template-columns:minmax(0,1fr)}}
 .tl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--gold)}
 .tl li{padding:20px 18px 0 0;position:relative}
 .tl li::before{content:"";position:absolute;top:-9px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
@@ -385,27 +394,40 @@ tr.rm td{background:var(--goldl)}
 
 <!-- LA PEÑA -->
 <div class="page" data-page="presentation" hidden>
-  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / La Peña</div><h1>Présentation</h1><p>Une peña officielle du Real Madrid, au cœur de Casablanca.</p></div></section>
+  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / La Peña</div><h1>Présentation</h1><p>Une peña officielle du Real Madrid, née à Casablanca en 2014.</p></div></section>
   <section class="band"><div class="in two">
     <div class="about">
-      <p>La Peña Casa Madridista Marruecos est une association à but non lucratif, reconnue officiellement par le Real Madrid et par les autorités marocaines. Elle rassemble les supporters du club au Maroc et fait vivre ses valeurs à travers des actions sociales, des groupes amateurs et un espace de rencontre et d'échange.</p>
-      <p>Avec les associations SOS Villages d'Enfants et Amani, la peña organise des journées sportives pour les enfants défavorisés, qui ont réuni plus de 300 participants.</p>
+      <p>La Peña Casa Madridista est une association marocaine à but non lucratif, reconnue officiellement par le Real Madrid. Elle rassemble les madridistas du Maroc autour d'une même passion.</p>
+      <p>Avant tout, c'est une famille : on se retrouve pour regarder les matchs ensemble, chanter et vivre les grandes soirées du Real entre amis. Et la peña porte ses couleurs bien au-delà des écrans : tifos géants, déplacements au Bernabéu avec la Grada Fans, et actions solidaires au Maroc.</p>
+      <div class="pstats"><div><b>156</b><span>membres actuellement</span></div><div><b>2014</b><span>année de création</span></div><div><b>300+</b><span>enfants accueillis lors de nos journées solidaires</span></div></div>
       <ul class="cities"><li>Casablanca</li><li>Rabat</li><li>Marrakech</li><li>Fès</li><li>Paris</li></ul>
-      <p class="note">Textes repris de la fiche officielle de la peña sur realmadrid.com.</p>
     </div>
-    <div class="ph big" data-v="3"></div>
+    <figure class="hpic"><picture><source srcset="img/histoire/tifo-cr7-rabat.webp" type="image/webp"><img src="img/histoire/tifo-cr7-rabat.jpg" alt="Tifo géant de Cristiano Ronaldo déployé par la peña à Rabat, Mondial des clubs 2014" loading="lazy"></picture><figcaption>Rabat, Mondial des clubs 2014 : « Hasta el final – Vamos Real »</figcaption></figure>
+  </div></section>
+  <section class="band soft"><div class="in">
+    <div class="solid">
+      <div class="txt"><span class="tag">Solidarité</span><h2>La peña s'engage au Maroc</h2>
+        <p>Avec les associations SOS Villages d'Enfants et Amani, la peña organise des journées sportives pour les enfants défavorisés, qui ont réuni plus de 300 enfants.</p>
+        <p>Elle a aussi mené une caravane médicale : distribution de médicaments et consultations pour des familles de zones rurales.</p></div>
+      <figure class="hpic"><picture><source srcset="img/histoire/solidarite-cartables.webp" type="image/webp"><img src="img/histoire/solidarite-cartables.jpg" alt="Distribution de cartables à des enfants par les membres de la peña" loading="lazy"></picture><figcaption>Distribution de cartables (visages masqués)</figcaption></figure>
+      <figure class="hpic"><picture><source srcset="img/histoire/solidarite-salle.webp" type="image/webp"><img src="img/histoire/solidarite-salle.jpg" alt="Salle préparée pour une journée solidaire, cartons de dons et cartables" loading="lazy"></picture><figcaption>Une journée solidaire (visages floutés)</figcaption></figure>
+    </div>
   </div></section>
 </div>
 
 <div class="page" data-page="histoire" hidden>
-  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / La Peña</div><h1>Notre histoire</h1><p>Plus de dix ans de madridismo à Casablanca.</p></div></section>
+  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / La Peña</div><h1>Notre histoire</h1><p>D'un groupe Facebook au Bernabéu.</p></div></section>
   <section class="band"><div class="in">
-    <div class="head"><span></span><span class="tag">Étapes provisoires, sauf 2014</span></div>
-    <ol class="tl">
-      <li><b>2014</b><p>Création de la peña à Casablanca par un groupe de supporters.</p></li>
-      <li><b>2015</b><p>Reconnaissance officielle par le Real Madrid et les autorités marocaines.</p></li>
-      <li><b>2018</b><p>Premières journées sportives avec SOS Villages d'Enfants et Amani.</p></li>
-      <li><b>Aujourd'hui</b><p>Des membres à Casablanca, Rabat, Marrakech, Fès et Paris.</p></li>
+    <ol class="frise">
+      <li><b>Avant 2014</b><div><p>Younes Elkhiry crée le groupe Facebook « Ultramadridista Morocco ». Les premiers rassemblements de supporters suivent.</p></div></li>
+      <li><b>2014</b><div><p>La peña devient une association officielle, enregistrée au Maroc et reconnue par le Real Madrid.</p></div></li>
+      <li><b>Décembre 2014</b><div><p>Mondial des clubs au Maroc : la peña déploie deux grands tifos, en demi-finale à Rabat et en finale à Marrakech, dont le tifo géant de Cristiano Ronaldo « Hasta el final – Vamos Real ». La peña se fait connaître dans tout le pays.</p>
+        <div class="fpics"><figure class="hpic"><picture><source srcset="img/histoire/tifo-cr7-rabat.webp" type="image/webp"><img src="img/histoire/tifo-cr7-rabat.jpg" alt="Tifo géant de Cristiano Ronaldo, demi-finale à Rabat" loading="lazy"></picture><figcaption>Demi-finale, Rabat</figcaption></figure><figure class="hpic"><picture><source srcset="img/histoire/tifo-finale-marrakech.webp" type="image/webp"><img src="img/histoire/tifo-finale-marrakech.jpg" alt="Tifo de la peña en finale à Marrakech" loading="lazy"></picture><figcaption>Finale, Marrakech</figcaption></figure><figure class="hpic"><picture><source srcset="img/histoire/tifo-tribune.webp" type="image/webp"><img src="img/histoire/tifo-tribune.jpg" alt="Tifo violet déployé en tribune par la peña" loading="lazy"></picture><figcaption>En tribune</figcaption></figure></div></div></li>
+      <li><b>2015 – 2019</b><div><p>Déplacements à Madrid avec la Grada Fans. Des tifos fabriqués au Maroc sont déployés au Santiago Bernabéu : « Unidos por un sentimiento », « Madridismo universal ».</p>
+        <div class="fpics"><figure class="hpic"><picture><source srcset="img/histoire/bernabeu-unidos.webp" type="image/webp"><img src="img/histoire/bernabeu-unidos.jpg" alt="Tifo « Unidos por un sentimiento » au Santiago Bernabéu" loading="lazy"></picture><figcaption>« Unidos por un sentimiento »</figcaption></figure><figure class="hpic"><picture><source srcset="img/histoire/bernabeu-madridismo.webp" type="image/webp"><img src="img/histoire/bernabeu-madridismo.jpg" alt="Tifo « Madridismo universal » au Santiago Bernabéu" loading="lazy"></picture><figcaption>« Madridismo universal »</figcaption></figure></div></div></li>
+      <li><b>2015 – 2019</b><div><p>Actions solidaires : journées sportives avec SOS Villages d'Enfants et Amani, distribution de cartables, caravane médicale dans les zones rurales.</p>
+        <div class="fpics"><figure class="hpic"><picture><source srcset="img/histoire/solidarite-cartables.webp" type="image/webp"><img src="img/histoire/solidarite-cartables.jpg" alt="Distribution de cartables à des enfants" loading="lazy"></picture><figcaption>Distribution de cartables</figcaption></figure></div></div></li>
+      <li><b>Aujourd'hui</b><div><p>156 membres, et la passion continue en vidéo avec <a href="#historia">Historia que hiciste</a> et <a href="#parlons-real">Parlons Real</a>.</p></div></li>
     </ol>
   </div></section>
 </div>

@@ -179,8 +179,14 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .soc a{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--mauve);color:var(--mauve);font-size:14px;text-decoration:none}
 .soc a b{font-weight:700}.soc a:hover{background:var(--mauvel)}
 .show:has(.player) .eps{max-height:520px;overflow-y:auto;scrollbar-color:var(--gold) transparent}
-.posts{columns:2 380px;column-gap:28px;max-width:1060px;margin:0 auto}
-.posts:has(>.post:only-child){columns:1;max-width:560px}
+.news{display:grid;gap:clamp(24px,4vw,48px);justify-content:center;grid-template-columns:minmax(0,560px)}
+.news.two{grid-template-columns:minmax(0,500px) minmax(0,560px)}
+@media(max-width:1000px){.news.two{grid-template-columns:minmax(0,560px)}}
+.news h2.sub{font-size:26px;margin:0 0 16px;text-align:center}
+.feed{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:14px;display:flex;justify-content:center;overflow:hidden;box-shadow:0 22px 40px -30px rgba(0,0,0,.45)}
+.feed .fb-page,.feed .fb-page span,.feed iframe{max-width:100%!important}
+.feed blockquote{margin:0;padding:28px 6px;text-align:center}.feed blockquote a{font:700 21px "Playfair Display",serif;color:var(--ink);text-decoration:none}.feed blockquote small{display:block;margin-top:8px;color:var(--mauve);font-weight:600}
+.news .note a,.page[data-page=actualites] .note a{color:var(--goldd);font-weight:600}
 .post{break-inside:avoid;margin:0 0 28px;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:14px;padding:14px;display:flex;justify-content:center;overflow:hidden}
 .post .fb-post,.post .fb-post span,.post iframe{max-width:100%!important}
 .post blockquote{margin:0;padding:18px 6px;text-align:center}.post blockquote a{font:700 19px "Playfair Display",serif;color:var(--ink);text-decoration:none}.post blockquote small{display:block;margin-top:8px;color:var(--mauve);font-weight:600}
@@ -534,7 +540,7 @@ bg.addEventListener('click',()=>{const o=rib.classList.toggle('open');bg.setAttr
 /* routing */
 const pages=[...document.querySelectorAll('.page')];
 let fbSdk=null;
-const chargerFacebook=()=>{if(!document.querySelector('.fb-post'))return;if(window.FB){if(document.querySelector('.fb-post:not([fb-xfbml-state=rendered])'))FB.XFBML.parse(document.querySelector('[data-page=actualites]'));return}if(fbSdk)return;fbSdk=document.createElement('script');fbSdk.async=true;fbSdk.defer=true;fbSdk.crossOrigin='anonymous';fbSdk.src='https://connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v21.0';document.body.appendChild(fbSdk)};
+const chargerFacebook=()=>{if(!document.querySelector('.fb-post,.fb-page'))return;if(window.FB){if(document.querySelector('.fb-post:not([fb-xfbml-state=rendered]),.fb-page:not([fb-xfbml-state=rendered])'))FB.XFBML.parse(document.querySelector('[data-page=actualites]'));return}if(fbSdk)return;fbSdk=document.createElement('script');fbSdk.async=true;fbSdk.defer=true;fbSdk.crossOrigin='anonymous';fbSdk.src='https://connect.facebook.net/fr_FR/sdk.js#xfbml=1&version=v21.0';document.body.appendChild(fbSdk)};
 const route=()=>{
   const h=(location.hash||'#accueil').slice(1);
   const id=pages.some(p=>p.dataset.page===h)?h:'accueil';

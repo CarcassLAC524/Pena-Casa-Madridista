@@ -560,6 +560,35 @@ def table(data, zone, titre):
     return f"<caption>{E(cap)}</caption>{head}<tbody>{body}</tbody>", rows
 
 
+def buteurs(data, titre):
+    """Classement des buteurs (football-data.org /competitions/{code}/scorers)."""
+    lignes = (data or {}).get("scorers") or []
+    if not lignes:
+        return f'<p class="note">Classement des buteurs de {E(titre)} indisponible pour le moment.</p>'
+    tirets = lambda v: "–" if v is None else str(v)
+    corps, rang, prec = "", 0, None
+    for i, s in enumerate(lignes):
+        retenir_logo(s.get("team"))
+        if s.get("goals") != prec:
+            rang, prec = i + 1, s.get("goals")
+        club = nom(s.get("team"))
+        rm = (s.get("team") or {}).get("id") == RM_ID
+        corps += (f'<tr{" class=\"rm\"" if rm else ""}><td>{rang}</td><td class="pl"><b>{E((s.get("player") or {}).get("name", ""))}</b></td>'
+                  f'<td class="club">{logo(club)}<span class="hidem">{E(club)}</span></td><td class="hide">{tirets(s.get("playedMatches"))}</td>'
+                  f'<td><b>{tirets(s.get("goals"))}</b></td><td>{tirets(s.get("assists"))}</td><td class="hide">{tirets(s.get("penalties"))}</td></tr>')
+    return (f'<div class="scroll"><table class="big scorers"><caption>Meilleurs buteurs, {E(titre)}</caption>'
+            '<thead><tr><th>#</th><th>Joueur</th><th>Club</th><th class="hide">MJ</th><th>Buts</th><th>Passes</th><th class="hide">Pen.</th></tr></thead>'
+            f'<tbody>{corps}</tbody></table></div>')
+
+
+def charger_buteurs(code, fixtures, token):
+    try:
+        return get(f"/competitions/{code}/scorers?limit=10", fixtures, token)
+    except Exception as e:  # le reste du site doit se construire même sans buteurs
+        print(f"Attention : buteurs {code} indisponibles ({e})")
+        return {}
+
+
 def rendu_classements(liga, ucl, ms):
     t_liga, rl = table(liga, zone_liga, "LaLiga")
     t_ucl, ru = table(ucl, zone_ucl, "Ligue des champions")
@@ -595,6 +624,8 @@ def main():
     ms = charger_matchs(fixtures, token)
     liga = get("/competitions/PD/standings", fixtures, token)
     ucl = get("/competitions/CL/standings", fixtures, token)
+    but_liga = charger_buteurs("PD", fixtures, token)
+    but_ucl = charger_buteurs("CL", fixtures, token)
     for d in (liga, ucl):  # blasons des clubs, utiles aussi pour la Coupe du Roi
         for st in d.get("standings", []):
             for r in st.get("table", []):
@@ -606,7 +637,7 @@ def main():
     maj = f"Mis à jour le {now.day} {MOIS[now.month-1]} {now.year} à {now.strftime('%H:%M')} (heure du Maroc) · source football-data.org"
     with open(os.path.join(ROOT, "site", "index.html"), encoding="utf-8") as f:
         page = f.read()
-    for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl,
+    for k, v in {"FX": fx, "NEXT": nxt, "HOME_NEXT": home, "HERO_NEXT": hero, "LIGA": t_liga, "UCL": t_ucl, "BUT_LIGA": buteurs(but_liga, "LaLiga"), "BUT_UCL": buteurs(but_ucl, "Ligue des champions"),
                  "RMSTRIP": strip, "MINI": mini, "MAJ": E(maj), "EMISSIONS": emissions(
                      vide=f' Suivez nos directs sur <a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>.',
                      note=('<p class="note">Parlons Real passe en direct sur '

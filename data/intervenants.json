@@ -1,0 +1,11 @@
+[
+  {
+    "nom": "Driss",
+    "role": "",
+    "photo": "img/intervenants/driss.jpg",
+    "reseaux": [
+      {"nom": "TikTok", "compte": "@ByDriss", "lien": "https://www.tiktok.com/@ByDriss"},
+      {"nom": "Twitch", "compte": "ByDriss", "lien": "https://www.twitch.tv/ByDriss"}
+    ]
+  }
+]

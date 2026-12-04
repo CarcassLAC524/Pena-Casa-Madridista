@@ -24,5 +24,6 @@ Site de la peña officielle des supporters du Real Madrid à Casablanca.
 ## Réglages
 
 - Secret GitHub `FOOTBALL_DATA_TOKEN` : la clé gratuite reçue de football-data.org.
+- Secret GitHub `FACEBOOK_PAGE_TOKEN` : jeton de page Facebook « sans expiration » (permissions `pages_show_list`, `pages_read_engagement`). Avec lui, Actualités affiche automatiquement les 12 dernières publications de la page à chaque mise à jour. Sans lui (ou si Facebook refuse), on affiche les publications épinglées de `data/actualites.json`.
 - Heures affichées : heure officielle du Maroc (fuseau `Africa/Casablanca`).
 - Test sans connexion : `python3 scripts/build.py --fixtures tests/fixtures` (données factices, uniquement pour tester).

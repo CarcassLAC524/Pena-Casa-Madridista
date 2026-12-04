@@ -10,7 +10,7 @@ Fichiers modifiables à la main :
   data/coupe.json   matchs de Coupe du Roi (non couverts par l'offre gratuite)
   data/emissions.json   épisodes de Parlons Real (vidéos Facebook en direct)
   data/historia.json   épisodes de Historia que hiciste (vidéos YouTube)
-  data/actualites.json   publications Facebook affichées dans Actualités
+  data/actualites.json   publications Facebook épinglées (si le secret FACEBOOK_PAGE_TOKEN manque)
   data/intervenants.json   intervenants de Parlons Real (photo dans site/img/intervenants/)
 """
 import html, json, os, re, shutil, sys, time, urllib.parse, urllib.request, urllib.error
@@ -233,7 +233,70 @@ def url_publication_facebook(lien):
     return lien.split("?")[0].split("#")[0]
 
 
-def actualites():
+GRAPH = "https://graph.facebook.com/v26.0"
+
+
+def publications_facebook(fixtures):
+    """Dernières publications de la page, via l'API Graph (jeton de page en secret FACEBOOK_PAGE_TOKEN).
+
+    Renvoie None si le jeton manque ou si Facebook ne répond pas : on garde alors data/actualites.json.
+    """
+    champs = ("message,created_time,permalink_url,full_picture,status_type,"
+              "attachments{media_type,type,title,url}")
+    if fixtures:
+        chemin = os.path.join(fixtures, "facebook_posts.json")
+        if not os.path.exists(chemin):
+            return None
+        with open(chemin, encoding="utf-8") as f:
+            return json.load(f).get("data", [])
+    jeton = os.environ.get("FACEBOOK_PAGE_TOKEN", "").strip()
+    if not jeton:
+        return None
+    url = f"{GRAPH}/me/posts?" + urllib.parse.urlencode({"fields": champs, "limit": "12", "access_token": jeton})
+    try:
+        with urllib.request.urlopen(url, timeout=30) as r:
+            return json.load(r).get("data", [])
+    except urllib.error.HTTPError as e:
+        try:
+            msg = json.load(e).get("error", {}).get("message", "")
+        except Exception:
+            msg = ""
+        print(f"Attention : Facebook a refusé la lecture des publications (erreur {e.code}) {msg[:160]}")
+    except Exception as e:
+        print(f"Attention : Facebook injoignable ({type(e).__name__})")
+    return None
+
+
+def carte_publication(p):
+    lien = p.get("permalink_url") or FB_PAGE
+    att = ((p.get("attachments") or {}).get("data") or [{}])[0]
+    texte = (p.get("message") or att.get("title") or "").strip()
+    image = p.get("full_picture")
+    if not texte and not image:
+        return ""
+    video = "video" in (att.get("media_type") or "") or "video" in (p.get("status_type") or "")
+    quand = ""
+    try:
+        d = datetime.strptime(p["created_time"], "%Y-%m-%dT%H:%M:%S%z").astimezone(TZ)
+        quand = f"{d.day} {MOIS[d.month-1]} {d.year}"
+    except (KeyError, ValueError):
+        pass
+    img = ""
+    if image:
+        img = (f'<a class="nimg{" vid" if video else ""}" href="{E(lien)}" target="_blank" rel="noopener" aria-label="Voir sur Facebook">'
+               f'<img src="{E(image)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>')
+    corps = f'<p>{E(texte).replace(chr(10), "<br>")}</p>' if texte else ""
+    return (f'<article class="nc">{img}<div class="tx"><span class="meta">{quand}</span>{corps}'
+            f'<a class="more" href="{E(lien)}" target="_blank" rel="noopener">{"Regarder" if video else "Lire"} sur Facebook</a></div></article>')
+
+
+def actualites(fixtures=None):
+    posts = publications_facebook(fixtures)
+    if posts:
+        cartes = "".join(carte_publication(p) for p in posts)
+        if cartes:
+            return (f'<div class="ncs">{cartes}</div><p class="note" style="text-align:center">Mis à jour automatiquement depuis '
+                    f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>.</p>')
     try:
         with open(os.path.join(ROOT, "data", "actualites.json"), encoding="utf-8") as f:
             items = [a for a in json.load(f) if isinstance(a, dict) and a.get("lien")]
@@ -429,7 +492,7 @@ def main():
                            f'<a href="{FB_PAGE}" target="_blank" rel="noopener">la page Facebook de la peña</a>. '
                            'Les épisodes se regardent ici en replay.</p>')),
                  "HISTORIA": emissions("historia.json", "youtube", "Historia que hiciste",
-                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
+                                       note='<p class="note">Les épisodes se regardent ici, avec le lecteur YouTube.</p>'), "INTERVENANTS": intervenants(), "ACTUALITES": actualites(fixtures), "INTERVENANTS_HISTORIA": intervenants("historia", "Historia que hiciste")}.items():
         page = page.replace("{{" + k + "}}", v)
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)

@@ -161,6 +161,17 @@ tr.rm td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .eps .n{font:700 19px "Playfair Display",serif;color:var(--goldd);width:2.4em}
 .eps small{display:block;color:var(--mute);font-size:14px}
 .eps .t{font-size:14px;color:var(--mute);white-space:nowrap}
+.eps .ep{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line);border-left:3px solid transparent;color:inherit;text-decoration:none}
+.eps .ep:hover{background:var(--soft)}.eps .ep.on{background:var(--goldl);border-left-color:var(--gold)}.eps .ep:focus-visible{outline:2px solid var(--mauve);outline-offset:2px}
+.eps li:has(.ep){display:block;padding:0;border:0}
+.show:has(.player){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.show:has(.player){grid-template-columns:minmax(0,1fr)}}
+.player{margin:0}.player .vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border-top:3px solid var(--gold);box-shadow:0 22px 40px -24px rgba(0,0,0,.55)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.player figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-top:14px}
+.player figcaption b{font:700 20px "Playfair Display",serif;width:100%}.player figcaption span{color:var(--mute);font-size:14.5px}
+.player figcaption a{color:var(--mauve);font-weight:600;font-size:14.5px;text-decoration:none}.player figcaption a:hover{text-decoration:underline}
+.show .note a{color:var(--goldd);font-weight:600}
 .gal{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px}
 .gal .ph:nth-child(1){grid-column:span 2;grid-row:span 2}
 .gal .ph:nth-child(6){grid-column:span 2}
@@ -425,11 +436,8 @@ tr.rm td{background:var(--goldl)}
 </div>
 <!-- ÉMISSIONS -->
 <div class="page" data-page="parlons-real" hidden>
-  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / Nos émissions</div><h1>Parlons Real</h1><p>L'émission de la peña : avant-match, débrief et invités.</p></div></section>
-  <section class="band"><div class="in show">
-    <div class="ph big" data-v="4"></div>
-    <div><h2 style="font-size:32px">Derniers épisodes</h2><ul class="eps" id="eps"></ul><p class="note">Épisodes d'exemple <span class="tag">Provisoire</span></p></div>
-  </div></section>
+  <section class="phead band"><div class="in"><div class="crumb"><a href="#accueil">Accueil</a> / Nos émissions</div><h1>Parlons Real</h1><p>L'émission de la peña en direct sur Facebook : avant-match, débrief, débats et invités.</p></div></section>
+  <section class="band"><div class="in">{{EMISSIONS}}</div></section>
 </div>
 
 <div class="page" data-page="actualites" hidden>
@@ -541,7 +549,7 @@ $('an').innerHTML=[
   {m:"Ligue des champions · J4 · 4 nov.",s:"Real Madrid 2 – 1 Liverpool",t:"Une soirée de grande Europe",x:"Le Bernabéu a poussé, l'équipe a répondu dans le dernier quart d'heure."}
 ].map((a,i)=>`<article class="card"><div class="ph" data-v="${5+i}"></div><div class="tx"><span class="meta">${a.m}</span><span class="score">${a.s}</span><h3>${a.t}</h3><p>${a.x}</p></div></article>`).join('');
 
-$('eps').innerHTML=[["#24","Spécial Clásico : nos pronostics","Avec deux membres du bureau","48 min"],["#23","Débrief Ligue des champions","Le match vu depuis Casablanca","41 min"],["#22","Les jeunes de la Fábrica","Invité : un coach de foot amateur","36 min"]].map(e=>`<li><span class="n">${e[0]}</span><span>${e[1]}<small>${e[2]}</small></span><span class="t">${e[3]}</span></li>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button.ep');if(!b)return;const f=$('fbv');if(!f)return;f.src=b.dataset.src;f.title=b.dataset.t;$('fbv-t').textContent=b.dataset.t;$('fbv-d').textContent=b.dataset.d;$('fbv-u').href=b.dataset.u;document.querySelectorAll('button.ep').forEach(x=>x.classList.toggle('on',x===b));if(innerWidth<900)f.scrollIntoView({behavior:'smooth',block:'center'})});
 $('news').innerHTML=[
   {d:"Samedi 12 décembre 2026",t:"Journée sportive avec SOS Villages",x:"Tournoi de mini-foot et goûter pour les enfants, en partenariat avec SOS Villages d'Enfants."},
   {d:"Mercredi 9 décembre 2026",t:"Soirée Ligue des champions",x:"Retransmission sur grand écran avec les membres de Casablanca. Entrée libre pour les adhérents."},

@@ -26,9 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Générer le site avec les vrais matchs et classements
+      - name: Générer le site avec les vrais matchs, classements et publications Facebook
         env:
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
         run: python3 scripts/build.py
       - uses: actions/upload-pages-artifact@v3
         with:
